@@ -1,0 +1,1338 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>全球收入分布 V2.0</title><style>
+:root{--paper:#f6f7f3;--ink:#163b48;--muted:#546973;--accent:#166e64;--line:#dce5e1;--card:#fff}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:24px}header{border-top:5px solid var(--accent);padding:25px 0}h1{font-size:clamp(28px,5vw,44px);line-height:1.2;margin:12px 0}h2{font-size:23px;line-height:1.4;margin:0 0 14px}h3{font-size:18px}small,.muted{color:var(--muted)}a{color:var(--accent);overflow-wrap:anywhere}nav{display:flex;gap:16px;flex-wrap:wrap;border-block:1px solid var(--line);padding:12px 0}section,article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.metric{background:#edf4ef;padding:14px;border-radius:8px}.metric b{display:block;font-size:25px;color:var(--accent)}label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}select,input,button{font:inherit;border:1px solid #9cb4b6;border-radius:7px;padding:9px;width:100%;background:#fff;color:var(--ink)}button{width:auto;background:var(--accent);color:white;border:0;cursor:pointer}button:focus,select:focus,input:focus{outline:2px solid #c09044;outline-offset:2px}.check{display:flex;gap:8px;align-items:center;margin:14px 0}.check input{width:auto}.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45;margin:12px 0}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#164451;color:white}tbody tr:nth-child(even){background:#f3f7f5}td{overflow-wrap:anywhere}#chart{width:100%;height:auto;display:block}#library td:nth-child(3){min-width:160px}#library td:nth-child(4){min-width:160px}#library td:last-child{white-space:nowrap}.audit{font-size:14px;background:#f4f8f6;border-left:3px solid var(--accent);padding:12px;margin-top:12px}.audit p{margin:5px 0}#report table{display:block;overflow-x:auto;max-width:100%}#report h1{font-size:29px}#report h2{margin-top:30px;border-top:1px solid var(--line);padding-top:15px}.pill{display:inline-block;font-size:13px;padding:3px 9px;background:#e7eee9;border-radius:20px}.callout{border-left:3px solid #bb863d;padding-left:14px;color:#6d5127}footer{font-size:12px;color:var(--muted);padding-bottom:18px}@media(max-width:600px){main{padding:12px}section,article{padding:15px}th,td{padding:7px 8px}h2{font-size:20px}}@media print{nav,button,#filters,.check{display:none}body{background:white}section,article{break-inside:auto;box-shadow:none}a{color:black}table{font-size:10pt}}
+</style></head><body><main><header><small>INCOME DISTRIBUTION / EVIDENCE EDITION · 2026-12-11</small><h1>全球薪资中位数与收入百分位研究</h1><p>从“赚多少钱”到“在同一统计人群中处于什么位置”。</p><div class="grid"><div class="metric"><small>有观测的经济体</small><b>43 / 53</b></div><div class="metric"><small>独立统计序列</small><b>146</b></div><div class="metric"><small>分位观测与比率值</small><b>330</b></div></div><p class="callout">没有获得全国中国个人工资分位，不能用地方企业或全国居民收入代替。年份、分母、收入定义均独立。2026全年未结束。</p></header><nav><a href="#position">收入定位</a><a href="#compare">倍数对照</a><a href="#scenario">个人情景</a><a href="#library">数据档案</a><a href="#report">完整报告与来源</a></nav>
+<section id="position"><h2>01 · 收入定位</h2><p class="muted">默认采用川渝2025企业工资调查，仅代表调查覆盖群体。选择其他序列时请阅读口径。</p><div class="grid"><div><label for="system">统计体系</label><select id="system"><option value="A">A 受雇劳动者</option><option value="B">B 就业或明确子群</option><option value="C">C 居民 / 全来源</option></select></div><div><label for="area">经济体</label><select id="area"></select></div><div><label for="series">统计序列</label><select id="series"></select></div><div><label for="mode">输入口径</label><select id="mode"><option value="raw">原始单位</option><option value="monthly">全年月均等值（仅年收入）</option><option value="multiple">中位数倍数</option></select></div><div><label for="amount">收入 / 倍数</label><input id="amount" type="number" step="any" value="10000" min="0"></div></div><label class="check"><input type="checkbox" id="interp">显示区间内线性插值（估算，不外推）</label><div id="output" aria-live="polite"></div><svg id="chart" viewBox="0 0 640 280" role="img" aria-label="Known percentile thresholds"></svg><div id="points" class="scroll"></div><div id="audit" class="audit"></div></section>
+<section id="compare"><h2>02 · 中位数倍数与门槛差</h2><p>同序列内的相对门槛不需要汇率。不同人群和收入定义仍不可视作同口径排名。百分位区间仅反映分位点信息。</p><div id="multiples" class="scroll"></div><div id="steps" class="scroll"></div></section>
+<section id="scenario"><h2>03 · 个人劳动价值情景计算</h2><p class="muted">以下是你输入的假设，不是调查数据，不能推断人群百分位。全年实际工作时间由本人填写；所有金额使用同一当地货币。</p><div class="grid"><div><label for="net">全年税后收入</label><input id="net" type="number" value="120000" min="0"></div><div><label for="hours">全年实际工时</label><input id="hours" type="number" value="2200" min="1"></div><div><label for="cost">月必要支出</label><input id="cost" type="number" value="4000" min="0"></div><div><label for="price">商品价格</label><input id="price" type="number" value="50" min="0"></div><div><label for="fx">本币 / 人民币汇率</label><input id="fx" type="number" value="1" min="0" step="any"></div></div><div id="calc" class="grid" style="margin-top:14px"></div></section>
+<section id="library"><h2>04 · 数据与来源档案</h2><p>按关键词筛选、导出本地 CSV。点击系列可以回到定位工具。空白代表未取得，不能当零。</p><div class="grid" id="filters"><div><label for="search">国家、统计对象、年份或来源</label><input id="search" placeholder="川渝 / 2026 / US01"></div><div><label for="sort">排序（不同币种绝对值不排序）</label><select id="sort"><option value="original">原始序列</option><option value="ratio">P90/P50（降序）</option></select></div><div><label>&nbsp;</label><button id="export">导出筛选 CSV</button></div></div><p id="count" class="muted"></p><div class="scroll"><table><thead><tr><th>编号</th><th>经济体</th><th>对象 / 体系</th><th>时期 / 指标</th><th>单位</th><th>P10</th><th>P25</th><th>P50</th><th>P75</th><th>P90</th><th>P90/P50</th><th>原始来源</th></tr></thead><tbody id="rows"></tbody></table></div></section><article id="report"><h1
+id="全球薪资中位数与收入百分位研究">全球薪资中位数与收入百分位研究</h1>
+<p><strong>2026-12-11 · V2.0 证据审计版</strong></p>
+<p>资料截点不是所有数据的所属年份。</p>
+<h2 id="01-研究结论与覆盖范围">01 研究结论与覆盖范围</h2>
+<p>本版替换V1平均工资主榜。资料截点2026-12-11；录入146组统计序列、330个分位或比率数值、43个有数据的经济体及33条原始资料与方法入口。目标池53个；并非每个国家三套体系和全部分位都齐全。</p>
+<p>中国：2025年川渝企业全年工资中位数63,693元，折月5,307.75元；P90为142,000元，折月11,833.33元。若全年总工资12万元，位于川渝企业调查P75与P90之间；不是全国百分位。</p>
+<p>2026前三季度全国居民人均可支配收入中位数28,388元，是9个月累计；2025全年36,231元。它不是个人工资。国家统计局2025年城镇单位工资发布只有均值，因此不纳入分位数主表。</p>
+<p>美国Q3、英国4月、新西兰Q2、新加坡年中、澳门Q3均有2026年观察值。欧洲协调SES仍为2022年参考月（2026年更新数据库并不等于2026工资）。香港2025调查网页标为非最新一期，本次未核实更新版。</p>
+<p>数据缺口仍很大：没有取得全国中国受雇者及全体就业者代表性微观数据；全球统一税后实际时薪分位、P95/P99/P99.9、同年商品购买力与完整城市交叉分组不齐。本报告只给出已核验的结果，不制造虚假精度。</p>
+<h2 id="02-方法先固定统计对象再谈排名">02
+方法：先固定统计对象，再谈排名</h2>
+<p>A 受雇劳动者：工资薪金劳动者或明确岗位、地区子群；B
+就业人员：受雇与自雇劳动所得，或明确的全职、居民、职业子群；C
+居民：家庭人均可支配收入或个人全来源收入。C内部也不可混用。这三种分母单列。</p>
+<p>选择中位数的理由：它描述分布中间位置，对极端收入较稳健；但仍受人口覆盖、样本权重、全职兼职、地区、漏报、工资定义影响。官方不意味着自动代表所有劳动者。</p>
+<p>Pq是累计q%的收入门槛。并列收入和四舍五入会使“严格超过”“不超过”不同，不能机械地说精确打败q%的人。相邻门槛之间默认报告区间；可选线性插值：p=p1+(x−x1)/(x2−x1)×(p2−p1)。它不是实际观测或置信区间；上尾禁止外推。</p>
+<p>年薪÷12只表示全年月均等值，不是某月固定工资。每付薪小时、通常工时和实际工时不是一回事；实际时薪须先计算每个样本个人的劳动收入/实际工作时间，再按权重取中位数。绝不把两个独立的中位数相除。</p>
+<p>税后分布需个体税费、社保及家庭条件；总报酬需雇主缴费和福利；剩余收入需同一主体的支出。购买力需同年份的价格指数和收入；本版仅核验部分欧洲PPS，不与全球PPP国际元混用。情景工具允许用户自填工时、价格、汇率，不冒充国家分布。</p>
+<p>A=官方直接分位（限定统计对象），A/C=官方取整比率及可复算换算，N/A=此次未核验；S级要求获得代表性微观数据、权重并复算，本版没有S级。原始链接、定位、发布时点、对象、采用理由和局限随每条机器可读记录保存。</p>
+<h2 id="03-中国全国居民中位数不是工资">03
+中国全国：居民中位数不是工资</h2>
+<p>家庭人均可支配收入含工资、经营、财产和转移收入。月薪一样的人，家庭人口和其他收入不同，家庭人均资源也会不同。2025全国五等份按调查户排序，每组数据是组内人均值，不是P20/P40/P60/P80（CN03注64）。</p>
+<p>历史表只列已经核实的同类名义居民收入；2010—2014及2016—2018未核验可比中位数，不补造。2026前三季度单列，不和全年混绘。</p>
+<table>
+<thead>
+<tr class="header">
+<th>年份</th>
+<th>全国 CNY/年</th>
+<th>城镇</th>
+<th>农村</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2015</td>
+<td>19,281</td>
+<td>29,129</td>
+<td>10,291</td>
+<td>CN12</td>
+</tr>
+<tr class="even">
+<td>2019</td>
+<td>26,523</td>
+<td>39,244</td>
+<td>14,389</td>
+<td>CN13</td>
+</tr>
+<tr class="odd">
+<td>2020</td>
+<td>27,540</td>
+<td>40,378</td>
+<td>15,204</td>
+<td>CN14</td>
+</tr>
+<tr class="even">
+<td>2021</td>
+<td>29,975</td>
+<td>43,504</td>
+<td>16,902</td>
+<td>CN15</td>
+</tr>
+<tr class="odd">
+<td>2022</td>
+<td>31,370</td>
+<td>45,123</td>
+<td>17,734</td>
+<td>CN16</td>
+</tr>
+<tr class="even">
+<td>2023</td>
+<td>33,036</td>
+<td>47,122</td>
+<td>—</td>
+<td>CN17</td>
+</tr>
+<tr class="odd">
+<td>2024</td>
+<td>34,707</td>
+<td>49,302</td>
+<td>19,605</td>
+<td>CN18</td>
+</tr>
+<tr class="even">
+<td>2025</td>
+<td>36,231</td>
+<td>51,115</td>
+<td>20,711</td>
+<td>CN01</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>2026累计</th>
+<th>全国</th>
+<th>城镇</th>
+<th>农村</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>前三季度 CNY/9个月</td>
+<td>28,388</td>
+<td>39,728</td>
+<td>15,895</td>
+<td>CN02</td>
+</tr>
+</tbody>
+</table>
+<h2 id="04-中国真实区域工资门槛">04 中国：真实区域工资门槛</h2>
+<p>川渝（CN06）14,247户企业、173.69万职工；重庆（CN07）5,894户、57.61万职工；广安（CN08）184户、21,151职工。地区数据不能代表全国、全体自雇者；三者样本可能重叠。</p>
+<p>以川渝全行业为例，P50到P75需增加全年29,907元（折月2,492.25元），P75到P90需增加48,400元（折月4,033.33元）。仅是门槛差，不是阶层流动概率。下表为全年工资/12，非税后到手。</p>
+<table>
+<thead>
+<tr class="header">
+<th>地区</th>
+<th>P10</th>
+<th>P25</th>
+<th>P50</th>
+<th>P75</th>
+<th>P90</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>川渝·全行业</td>
+<td>3,150</td>
+<td>4,000</td>
+<td>5,307.75</td>
+<td>7,800</td>
+<td>11,833.33</td>
+<td>CN06</td>
+</tr>
+<tr class="even">
+<td>重庆·全行业</td>
+<td>3,615.83</td>
+<td>4,212.25</td>
+<td>5,347.83</td>
+<td>7,474.42</td>
+<td>10,897.75</td>
+<td>CN07</td>
+</tr>
+<tr class="odd">
+<td>广安·全行业</td>
+<td>2,583.33</td>
+<td>3,675</td>
+<td>5,000</td>
+<td>7,083.33</td>
+<td>9,900</td>
+<td>CN08</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>月工资等值 CNY</th>
+<th>已知位置（川渝）</th>
+<th>中位数倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3,000</td>
+<td>低于P10门槛</td>
+<td>0.57×</td>
+</tr>
+<tr class="even">
+<td>5,000</td>
+<td>P25–P50</td>
+<td>0.94×</td>
+</tr>
+<tr class="odd">
+<td>8,000</td>
+<td>P75–P90</td>
+<td>1.51×</td>
+</tr>
+<tr class="even">
+<td>10,000</td>
+<td>P75–P90</td>
+<td>1.88×</td>
+</tr>
+<tr class="odd">
+<td>20,000</td>
+<td>高于P90门槛；上尾未知</td>
+<td>3.77×</td>
+</tr>
+<tr class="even">
+<td>50,000</td>
+<td>高于P90门槛；上尾未知</td>
+<td>9.42×</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>中位数倍数</th>
+<th>折月收入 CNY</th>
+<th>已知位置（川渝）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.5×</td>
+<td>2,653.88</td>
+<td>低于P10门槛</td>
+</tr>
+<tr class="even">
+<td>1×</td>
+<td>5,307.75</td>
+<td>P50门槛</td>
+</tr>
+<tr class="odd">
+<td>1.5×</td>
+<td>7,961.62</td>
+<td>P75–P90</td>
+</tr>
+<tr class="even">
+<td>2×</td>
+<td>10,615.5</td>
+<td>P75–P90</td>
+</tr>
+<tr class="odd">
+<td>3×</td>
+<td>15,923.25</td>
+<td>高于P90门槛；上尾未知</td>
+</tr>
+<tr class="even">
+<td>5×</td>
+<td>26,538.75</td>
+<td>高于P90门槛；上尾未知</td>
+</tr>
+<tr class="odd">
+<td>10×</td>
+<td>53,077.5</td>
+<td>高于P90门槛；上尾未知</td>
+</tr>
+</tbody>
+</table>
+<h2 id="05-中国学历工龄与岗位">05 中国：学历、工龄与岗位</h2>
+<p>川渝2025企业员工全年工资原值（CNY/年，CN06）。学历、工龄和岗位独立分组；工龄不是年龄。不能将各分布拼成“某学历＋某年龄＋某行业”的联合收入排名。</p>
+<table>
+<thead>
+<tr class="header">
+<th>群体</th>
+<th>P10</th>
+<th>P25</th>
+<th>P50</th>
+<th>P75</th>
+<th>P90</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>博士及以上</td>
+<td>99,322</td>
+<td>121,935</td>
+<td>162,000</td>
+<td>253,229</td>
+<td>335,680</td>
+</tr>
+<tr class="even">
+<td>硕士</td>
+<td>60,300</td>
+<td>81,664</td>
+<td>130,696</td>
+<td>212,424</td>
+<td>339,181</td>
+</tr>
+<tr class="odd">
+<td>本科</td>
+<td>49,000</td>
+<td>63,246</td>
+<td>90,952</td>
+<td>137,159</td>
+<td>206,783</td>
+</tr>
+<tr class="even">
+<td>大专</td>
+<td>41,100</td>
+<td>50,254</td>
+<td>66,819</td>
+<td>94,780</td>
+<td>134,333</td>
+</tr>
+<tr class="odd">
+<td>高中/中专/技校</td>
+<td>36,173</td>
+<td>44,704</td>
+<td>56,979</td>
+<td>75,600</td>
+<td>101,705</td>
+</tr>
+<tr class="even">
+<td>初中及以下</td>
+<td>33,552</td>
+<td>39,285</td>
+<td>50,144</td>
+<td>65,284</td>
+<td>86,688</td>
+</tr>
+<tr class="odd">
+<td>工龄0–3年</td>
+<td>36,000</td>
+<td>44,000</td>
+<td>57,600</td>
+<td>78,595</td>
+<td>114,492</td>
+</tr>
+<tr class="even">
+<td>工龄4–5年</td>
+<td>37,200</td>
+<td>46,939</td>
+<td>61,349</td>
+<td>85,639</td>
+<td>120,000</td>
+</tr>
+<tr class="odd">
+<td>工龄6–10年</td>
+<td>38,400</td>
+<td>48,000</td>
+<td>63,440</td>
+<td>90,000</td>
+<td>128,804</td>
+</tr>
+<tr class="even">
+<td>工龄11–20年</td>
+<td>40,646</td>
+<td>51,115</td>
+<td>69,855</td>
+<td>101,389</td>
+<td>152,607</td>
+</tr>
+<tr class="odd">
+<td>工龄20年以上</td>
+<td>36,009</td>
+<td>45,615</td>
+<td>60,116</td>
+<td>89,997</td>
+<td>141,069</td>
+</tr>
+<tr class="even">
+<td>高层管理</td>
+<td>53,880</td>
+<td>70,500</td>
+<td>107,451</td>
+<td>175,450</td>
+<td>285,322</td>
+</tr>
+<tr class="odd">
+<td>中层管理</td>
+<td>49,000</td>
+<td>62,697</td>
+<td>90,060</td>
+<td>137,668</td>
+<td>212,226</td>
+</tr>
+<tr class="even">
+<td>基层管理</td>
+<td>40,323</td>
+<td>51,600</td>
+<td>73,200</td>
+<td>111,508</td>
+<td>170,500</td>
+</tr>
+</tbody>
+</table>
+<h2 id="06-中国重庆行业分布">06 中国：重庆行业分布</h2>
+<p>2025年企业从业人员工资价位（CNY/年，CN07）。金融业中位数153,758元，住宿餐饮54,031元；是行业内部横截面，不能断言换行业就能增加相同收入。仅列已转录核验的行业。</p>
+<table>
+<thead>
+<tr class="header">
+<th>行业</th>
+<th>P10</th>
+<th>P25</th>
+<th>P50</th>
+<th>P75</th>
+<th>P90</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>全行业</td>
+<td>43,390</td>
+<td>50,547</td>
+<td>64,174</td>
+<td>89,693</td>
+<td>130,773</td>
+</tr>
+<tr class="even">
+<td>农林牧渔</td>
+<td>40,780</td>
+<td>45,946</td>
+<td>54,889</td>
+<td>71,009</td>
+<td>96,093</td>
+</tr>
+<tr class="odd">
+<td>采矿</td>
+<td>42,032</td>
+<td>49,005</td>
+<td>64,161</td>
+<td>90,534</td>
+<td>146,428</td>
+</tr>
+<tr class="even">
+<td>制造</td>
+<td>44,781</td>
+<td>52,739</td>
+<td>67,159</td>
+<td>92,346</td>
+<td>132,083</td>
+</tr>
+<tr class="odd">
+<td>电力燃气水</td>
+<td>50,472</td>
+<td>64,459</td>
+<td>96,895</td>
+<td>137,856</td>
+<td>189,332</td>
+</tr>
+<tr class="even">
+<td>建筑</td>
+<td>45,277</td>
+<td>52,594</td>
+<td>65,782</td>
+<td>91,230</td>
+<td>128,450</td>
+</tr>
+<tr class="odd">
+<td>批零</td>
+<td>42,816</td>
+<td>49,564</td>
+<td>63,203</td>
+<td>89,913</td>
+<td>126,529</td>
+</tr>
+<tr class="even">
+<td>住宿餐饮</td>
+<td>40,428</td>
+<td>44,885</td>
+<td>54,031</td>
+<td>72,181</td>
+<td>97,654</td>
+</tr>
+<tr class="odd">
+<td>信息软件IT</td>
+<td>45,022</td>
+<td>53,415</td>
+<td>67,771</td>
+<td>96,249</td>
+<td>137,016</td>
+</tr>
+<tr class="even">
+<td>金融</td>
+<td>74,980</td>
+<td>106,645</td>
+<td>153,758</td>
+<td>223,182</td>
+<td>325,851</td>
+</tr>
+<tr class="odd">
+<td>房地产</td>
+<td>41,320</td>
+<td>46,790</td>
+<td>58,704</td>
+<td>82,874</td>
+<td>127,161</td>
+</tr>
+<tr class="even">
+<td>科研技术</td>
+<td>45,295</td>
+<td>53,640</td>
+<td>69,249</td>
+<td>100,069</td>
+<td>150,199</td>
+</tr>
+<tr class="odd">
+<td>水利环境</td>
+<td>43,560</td>
+<td>53,040</td>
+<td>70,745</td>
+<td>94,709</td>
+<td>142,529</td>
+</tr>
+<tr class="even">
+<td>居民服务</td>
+<td>40,760</td>
+<td>45,593</td>
+<td>54,540</td>
+<td>68,690</td>
+<td>94,431</td>
+</tr>
+<tr class="odd">
+<td>教育</td>
+<td>42,040</td>
+<td>48,052</td>
+<td>58,097</td>
+<td>79,956</td>
+<td>120,017</td>
+</tr>
+<tr class="even">
+<td>卫生社会工作</td>
+<td>42,025</td>
+<td>48,016</td>
+<td>61,179</td>
+<td>88,564</td>
+<td>135,205</td>
+</tr>
+<tr class="odd">
+<td>文化体育娱乐</td>
+<td>41,770</td>
+<td>48,168</td>
+<td>58,846</td>
+<td>78,147</td>
+<td>103,642</td>
+</tr>
+</tbody>
+</table>
+<h2 id="07-国际直接工资分位数">07 国际：直接工资分位数</h2>
+<p>保留原始单位、分母及日期。美国全职周薪、澳大利亚主业周薪、香港月薪和时薪均有官方直接分位；新加坡PME仅是职业子群，不等于全体就业。此表不是统一绝对工资排行榜。</p>
+<table>
+<thead>
+<tr class="header">
+<th>地区 / 指标</th>
+<th>时期/单位</th>
+<th>P10</th>
+<th>P25</th>
+<th>P50</th>
+<th>P75</th>
+<th>P90</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>美国 税前通常周薪</td>
+<td>2026 Q3 USD/周</td>
+<td>634</td>
+<td>849</td>
+<td>1,232</td>
+<td>1,908</td>
+<td>2,919</td>
+<td>US01</td>
+</tr>
+<tr class="even">
+<td>澳大利亚 周薪</td>
+<td>2025-08 AUD/周</td>
+<td>450</td>
+<td>900</td>
+<td>1,425</td>
+<td>2,127</td>
+<td>3,000</td>
+<td>AU01</td>
+</tr>
+<tr class="odd">
+<td>中国香港 月工资</td>
+<td>2025-05/06 HKD/月</td>
+<td>11,000</td>
+<td>15,300</td>
+<td>21,200</td>
+<td>33,000</td>
+<td>51,300</td>
+<td>HK01</td>
+</tr>
+<tr class="even">
+<td>中国香港 小时工资</td>
+<td>2025-05/06 HKD/小时</td>
+<td>51.1</td>
+<td>61.3</td>
+<td>85.7</td>
+<td>135.9</td>
+<td>214.2</td>
+<td>HK01</td>
+</tr>
+<tr class="odd">
+<td>新加坡 月就业收入（不含雇主CPF）</td>
+<td>2025 SGD/月</td>
+<td>4,500</td>
+<td>6,000</td>
+<td>8,400</td>
+<td>12,100</td>
+<td>—</td>
+<td>SG02</td>
+</tr>
+</tbody>
+</table>
+<h2 id="08-国际中位数倍数与收入位置">08 国际：中位数倍数与收入位置</h2>
+<p>P90/P50在同一统计系列内无需汇率；但需看分母、全职兼职及时间单位。川渝企业年工资P90/P50约2.23，美国全职周薪2.37，澳洲主业周薪2.11，香港月工资2.42、时薪2.50。</p>
+<p>欧洲全职等值月薪（含学徒）以下比率源自官方描述，P10/P50由已取整的P50/P10求倒数，仅近似值；绝不能与欧洲时薪P50相乘。英国2026符合条件雇员岗位中，低于2/3中位时薪占2.8%，至少1.5倍占23.7%（UK02）；它们是比例锚点，不是精确P值。</p>
+<table>
+<thead>
+<tr class="header">
+<th>国家</th>
+<th>P10/P50（约）</th>
+<th>P90/P50（约）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>塞浦路斯</td>
+<td>—</td>
+<td>2.5</td>
+</tr>
+<tr class="even">
+<td>保加利亚</td>
+<td>0.556</td>
+<td>2.4</td>
+</tr>
+<tr class="odd">
+<td>葡萄牙</td>
+<td>0.769</td>
+<td>2.4</td>
+</tr>
+<tr class="even">
+<td>罗马尼亚</td>
+<td>—</td>
+<td>2.4</td>
+</tr>
+<tr class="odd">
+<td>爱尔兰</td>
+<td>—</td>
+<td>2.2</td>
+</tr>
+<tr class="even">
+<td>卢森堡</td>
+<td>—</td>
+<td>2.2</td>
+</tr>
+<tr class="odd">
+<td>拉脱维亚</td>
+<td>0.5</td>
+<td>2.2</td>
+</tr>
+<tr class="even">
+<td>匈牙利</td>
+<td>0.556</td>
+<td>2.1</td>
+</tr>
+<tr class="odd">
+<td>瑞典</td>
+<td>0.714</td>
+<td>1.6</td>
+</tr>
+<tr class="even">
+<td>比利时</td>
+<td>0.556</td>
+<td>1.6</td>
+</tr>
+<tr class="odd">
+<td>芬兰</td>
+<td>0.714</td>
+<td>1.7</td>
+</tr>
+<tr class="even">
+<td>丹麦</td>
+<td>—</td>
+<td>1.7</td>
+</tr>
+<tr class="odd">
+<td>德国</td>
+<td>0.526</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>爱沙尼亚</td>
+<td>0.556</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>立陶宛</td>
+<td>0.556</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>意大利</td>
+<td>0.714</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="09-欧洲同口径付薪时薪中位数">09 欧洲：同口径付薪时薪中位数</h2>
+<p>Eurostat SES
+2022参考月，2026-02-09更新；10人及以上企业、全职/兼职、不含学徒、农业及公共行政等。原表欧元/付薪小时，不是每个非欧元国的当地币或实际工时。PPS仅列本次核验部分。</p>
+<table>
+<thead>
+<tr class="header">
+<th>经济体</th>
+<th>P50 EUR/小时</th>
+<th>P50 PPS/小时（部分）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>瑞士</td>
+<td>37.64</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>丹麦</td>
+<td>29.83</td>
+<td>22.4</td>
+</tr>
+<tr class="odd">
+<td>挪威</td>
+<td>28.67</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>冰岛</td>
+<td>25.36</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>卢森堡</td>
+<td>23.99</td>
+<td>18.4</td>
+</tr>
+<tr class="even">
+<td>比利时</td>
+<td>23.84</td>
+<td>21.3</td>
+</tr>
+<tr class="odd">
+<td>爱尔兰</td>
+<td>20.25</td>
+<td>17</td>
+</tr>
+<tr class="even">
+<td>德国</td>
+<td>19.39</td>
+<td>17.3</td>
+</tr>
+<tr class="odd">
+<td>芬兰</td>
+<td>19.33</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>瑞典</td>
+<td>19.29</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>荷兰</td>
+<td>18.95</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>奥地利</td>
+<td>17.65</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>法国</td>
+<td>16.81</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>意大利</td>
+<td>13.05</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>西班牙</td>
+<td>11.02</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>斯洛文尼亚</td>
+<td>10.47</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>马耳他</td>
+<td>10.3</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>爱沙尼亚</td>
+<td>9.38</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>塞浦路斯</td>
+<td>9.3</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>立陶宛</td>
+<td>8.82</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>捷克</td>
+<td>8.23</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>希腊</td>
+<td>8</td>
+<td>9.8</td>
+</tr>
+<tr class="odd">
+<td>斯洛伐克</td>
+<td>7.72</td>
+<td>9.7</td>
+</tr>
+<tr class="even">
+<td>拉脱维亚</td>
+<td>7.15</td>
+<td>8.9</td>
+</tr>
+<tr class="odd">
+<td>波兰</td>
+<td>6.9</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>克罗地亚</td>
+<td>6.82</td>
+<td>9.4</td>
+</tr>
+<tr class="odd">
+<td>葡萄牙</td>
+<td>6.24</td>
+<td>7.4</td>
+</tr>
+<tr class="even">
+<td>匈牙利</td>
+<td>5.73</td>
+<td>8.9</td>
+</tr>
+<tr class="odd">
+<td>罗马尼亚</td>
+<td>5.55</td>
+<td>9.9</td>
+</tr>
+<tr class="even">
+<td>波黑</td>
+<td>4.83</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>塞尔维亚</td>
+<td>4.43</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>保加利亚</td>
+<td>4.05</td>
+<td>6.7</td>
+</tr>
+<tr class="odd">
+<td>北马其顿</td>
+<td>3.89</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>阿尔巴尼亚</td>
+<td>2.47</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-国际其他已核验中位数">10 国际：其他已核验中位数</h2>
+<p>不同统计对象和收入定义独立列示。新加坡含雇主/平台CPF且仅全职居民；澳门排除居于境外的工作者；新西兰全来源个人税前收入含零或负收入，不是中国家庭人均可支配收入。</p>
+<table>
+<thead>
+<tr class="header">
+<th>经济体/统计对象</th>
+<th>时期</th>
+<th>P50</th>
+<th>单位</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>美国·全职业岗位</td>
+<td>2025-05</td>
+<td>24.51</td>
+<td>USD/小时</td>
+<td>US02</td>
+</tr>
+<tr class="even">
+<td>英国·全职雇员岗位</td>
+<td>2026-04</td>
+<td>20.81</td>
+<td>GBP/小时</td>
+<td>UK01</td>
+</tr>
+<tr class="odd">
+<td>英国·全职雇员岗位</td>
+<td>2026-04</td>
+<td>811.2</td>
+<td>GBP/周</td>
+<td>UK01</td>
+</tr>
+<tr class="even">
+<td>英国·在岗至少一年全职雇员</td>
+<td>2026-04</td>
+<td>40,911</td>
+<td>GBP/年</td>
+<td>UK01</td>
+</tr>
+<tr class="odd">
+<td>英国·全部符合条件的雇员岗位</td>
+<td>2026-04</td>
+<td>19</td>
+<td>GBP/小时</td>
+<td>UK02</td>
+</tr>
+<tr class="even">
+<td>澳大利亚·雇员主要工作</td>
+<td>2025-08</td>
+<td>42.9</td>
+<td>AUD/小时</td>
+<td>AU01</td>
+</tr>
+<tr class="odd">
+<td>新加坡·全职就业居民</td>
+<td>2026年中</td>
+<td>6,021</td>
+<td>SGD/月</td>
+<td>SG01</td>
+</tr>
+<tr class="even">
+<td>新加坡·全职就业居民</td>
+<td>2025年中</td>
+<td>5,775</td>
+<td>SGD/月</td>
+<td>SG01</td>
+</tr>
+<tr class="odd">
+<td>新西兰·工资薪金收入者</td>
+<td>2026 Q2</td>
+<td>35.96</td>
+<td>NZD/小时</td>
+<td>NZ01</td>
+</tr>
+<tr class="even">
+<td>新西兰·工资薪金收入者</td>
+<td>2026 Q2</td>
+<td>1,419</td>
+<td>NZD/周</td>
+<td>NZ01</td>
+</tr>
+<tr class="odd">
+<td>新西兰·自雇收入者</td>
+<td>2026 Q2</td>
+<td>959</td>
+<td>NZD/周</td>
+<td>NZ01</td>
+</tr>
+<tr class="even">
+<td>新西兰·所有调查人口</td>
+<td>2026 Q2</td>
+<td>962</td>
+<td>NZD/周</td>
+<td>NZ01</td>
+</tr>
+<tr class="odd">
+<td>中国台湾·全体工业服务业雇员</td>
+<td>2025全年</td>
+<td>566,000</td>
+<td>TWD/年</td>
+<td>TW01</td>
+</tr>
+<tr class="even">
+<td>中国台湾·本籍全职雇员</td>
+<td>2025全年</td>
+<td>602,000</td>
+<td>TWD/年</td>
+<td>TW01</td>
+</tr>
+<tr class="odd">
+<td>中国台湾·兼职雇员</td>
+<td>2025全年</td>
+<td>230,000</td>
+<td>TWD/年</td>
+<td>TW01</td>
+</tr>
+<tr class="even">
+<td>中国澳门·居澳就业人口</td>
+<td>2026 Q3</td>
+<td>18,000</td>
+<td>MOP/月</td>
+<td>MO01</td>
+</tr>
+<tr class="odd">
+<td>中国澳门·本地就业居民</td>
+<td>2026 Q3</td>
+<td>20,500</td>
+<td>MOP/月</td>
+<td>MO01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-数据缺失与可复算研究路线">11 数据缺失与可复算研究路线</h2>
+<p>此次缺少核心数值：日本、韩国、加拿大、印度、巴西、墨西哥、南非、印度尼西亚、越南、泰国。其他经济体也不代表A/B/C三套全部齐全。OECD分位比入口OE01、加拿大历史研究入口CA01作为待核验线索，不填数值。</p>
+<p>全国中国个人工资：需要CFPS或其他全国代表性个体数据及抽样权重，明确受雇状态、全年工资、奖金、税费、实际工时、零收入及缺失值。CFPS
+2026已于11月公告收官，但本次未取得微观数据。计算加权经验分布，并按抽样设计估计误差。</p>
+<p>31省、城市、年龄、行业、就业性质交叉分组及P95/P99/P99.9仍未覆盖；2010—2026真实工资走势、税后分布与生活成本/商品购买力完整排名仍缺。不得用地区、招聘平台或平均工资代替。</p>
+<p>本版不沿用V1平均工资的汇率或价格换算；全球美元/人民币及PPP、商品购买力等仅在同年收入及汇率/价格核实后进行实证排名。网页另设用户情景计算。</p>
+<p>交叉验证：US
+CPS与OEWS分母不同，香港同源月薪及时薪不可相除；地方企业调查不能作为全国分布的独立验证。本次核查原表或可读网页内容，并未取得各国微观记录和完整权重，不能声称所有数值都独立复算。</p>
+<h2 id="cn01-国家统计局2025年居民收入和消费支出情况">CN01
+国家统计局｜2025年居民收入和消费支出情况</h2>
+<p>发布时间/更新：2026-01-19</p>
+<p>定位：一、居民收入情况；附注</p>
+<p>统计口径：住户调查；家庭人均可支配收入（工资、经营、财产、转移收入）；城乡分类</p>
+<p>选择理由：全国统一住户抽样，可反映居民生活资源典型水平</p>
+<p>代表性与局限：不是个人工资，不能推出就业者百分位</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfbhjd/202601/t20260119_1962321.html">https://www.stats.gov.cn/sj/zxfbhjd/202601/t20260119_1962321.html</a></p>
+<h2 id="cn02-国家统计局2026年前三季度居民收入和消费支出情况">CN02
+国家统计局｜2026年前三季度居民收入和消费支出情况</h2>
+<p>发布时间/更新：2026-10-19</p>
+<p>定位：一、居民收入情况；表1</p>
+<p>统计口径：前三季度累计家庭人均可支配收入；住户调查</p>
+<p>选择理由：核验2026年已公布的居民收入</p>
+<p>代表性与局限：非全年；不是个人薪资</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965612.html">https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965612.html</a></p>
+<h2 id="cn03-国家统计局2025年国民经济和社会发展统计公报">CN03
+国家统计局｜2025年国民经济和社会发展统计公报</h2>
+<p>发布时间/更新：2026-02-28</p>
+<p>定位：九；注64</p>
+<p>统计口径：按调查户人均收入排序分为五等份，公布组内人均收入</p>
+<p>选择理由：核实五等份分组含义</p>
+<p>代表性与局限：组内均值不是分位点；家庭五等份不等于人口五等份</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1962662.html">https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1962662.html</a></p>
+<h2 id="cn04-国家统计局2025年城镇单位就业人员年平均工资情况">CN04
+国家统计局｜2025年城镇单位就业人员年平均工资情况</h2>
+<p>发布时间/更新：2026-05-15</p>
+<p>定位：附注：统计范围、指标解释</p>
+<p>统计口径：城镇5人及以上法人单位；税前工资总额</p>
+<p>选择理由：仅用于辨别不适合本研究的统计</p>
+<p>代表性与局限：仅平均工资，排除个体工商户和自由职业者等；不纳入分位数据</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html">https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html</a></p>
+<h2 id="cn05-国家统计局人社部企业薪酬统计调查制度">CN05
+国家统计局/人社部｜企业薪酬统计调查制度</h2>
+<p>发布时间/更新：2025-06-04</p>
+<p>定位：三至六</p>
+<p>统计口径：企业法人单位及职业人员；18行业年度抽样、平台重点调查</p>
+<p>选择理由：核实企业工资价位调查制度</p>
+<p>代表性与局限：全国制度不等于已取得全国分位表；不覆盖全体就业形式</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/fw/bmdcxmsp/bmzd/202506/t20250604_1960016.html">https://www.stats.gov.cn/fw/bmdcxmsp/bmzd/202506/t20250604_1960016.html</a></p>
+<h2
+id="cn06-重庆市人社局川渝地区2025年度人力资源市场工资价位和企业人工成本信息">CN06
+重庆市人社局｜川渝地区2025年度人力资源市场工资价位和企业人工成本信息</h2>
+<p>发布时间/更新：2026-08-28</p>
+<p>定位：第一部分表一至四；不采用人工成本表</p>
+<p>统计口径：18行业、14,247户企业、173.69万职工；全年工资价位（元/年）</p>
+<p>选择理由：直接公布五个分位点及学历、工龄、岗位分组</p>
+<p>代表性与局限：区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资</p>
+<p>原始链接：<a
+href="https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html">https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html</a></p>
+<h2
+id="cn07-重庆市人社局重庆市2025年度人力资源市场工资价位和企业人工成本信息">CN07
+重庆市人社局｜重庆市2025年度人力资源市场工资价位和企业人工成本信息</h2>
+<p>发布时间/更新：2026-08-24</p>
+<p>定位：第一部分：分行业门类企业工资价位</p>
+<p>统计口径：18行业、5,894户企业、57.61万职工；全年工资价位</p>
+<p>选择理由：全行业与分行业直接分位数</p>
+<p>代表性与局限：地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验</p>
+<p>原始链接：<a
+href="https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html">https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html</a></p>
+<h2
+id="cn08-广安市人社局广安市2025年人力资源市场工资价位和行业人工成本信息">CN08
+广安市人社局｜广安市2025年人力资源市场工资价位和行业人工成本信息</h2>
+<p>发布时间/更新：2026-07-29</p>
+<p>定位：第一部分整体工资价位，万元/年乘10000</p>
+<p>统计口径：18行业184户企业、21,151职工；地区行业分层PPS抽样；调查样本企业全部职工</p>
+<p>选择理由：有抽样说明和直接分位点</p>
+<p>代表性与局限：地方样本；不含全部就业人群；与川渝可能重叠</p>
+<p>原始链接：<a
+href="https://www.guanganqu.gov.cn/zfxxgk/c104189/pc/content/content_2082381575734898688.html">https://www.guanganqu.gov.cn/zfxxgk/c104189/pc/content/content_2082381575734898688.html</a></p>
+<h2 id="cn09-北京大学中国社会科学调查中心cfps项目介绍">CN09
+北京大学中国社会科学调查中心｜CFPS项目介绍</h2>
+<p>发布时间/更新：未列日期</p>
+<p>定位：项目介绍</p>
+<p>统计口径：个人、家庭、社区追踪调查；2010基线，两年一轮</p>
+<p>选择理由：全国个人劳动收入分布需代表性微观数据</p>
+<p>代表性与局限：未取得微观数据及权重，不能计算全国个人工资P50</p>
+<p>原始链接：<a
+href="https://www.isss.pku.edu.cn/sjsj/cfpsxm/index.htm">https://www.isss.pku.edu.cn/sjsj/cfpsxm/index.htm</a></p>
+<h2 id="cn10-北京大学中国社会科学调查中心cfps-2026圆满收官">CN10
+北京大学中国社会科学调查中心｜CFPS 2026圆满收官</h2>
+<p>发布时间/更新：2026-11-24</p>
+<p>定位：公告正文</p>
+<p>统计口径：第九轮；约3.5万名受访者；2026年6—10月调查</p>
+<p>选择理由：核验2026调查进度</p>
+<p>代表性与局限：收官公告并非分位发布；本次未取得该轮微观数据</p>
+<p>原始链接：<a
+href="https://www.isss.pku.edu.cn/sylb/cee2fa3803ba4300b7975ec8e681be80.htm">https://www.isss.pku.edu.cn/sylb/cee2fa3803ba4300b7975ec8e681be80.htm</a></p>
+<h2 id="cn11-北京大学cfps收入与支出常见问题">CN11
+北京大学CFPS｜收入与支出常见问题</h2>
+<p>发布时间/更新：未核验日期</p>
+<p>定位：家庭人均收入分位及个人收入问答</p>
+<p>统计口径：个人收入主要针对工资；除五个大省外其他省份不自代表，社区不自代表</p>
+<p>选择理由：限制省市推断和个人经营收入估计</p>
+<p>代表性与局限：不可随意细分省市或将家庭收入强行分到个人</p>
+<p>原始链接：<a
+href="https://www.isss.pku.edu.cn/cfps/cjwt/sryzc/1201867cfps1356842.htm">https://www.isss.pku.edu.cn/cfps/cjwt/sryzc/1201867cfps1356842.htm</a></p>
+<h2 id="cn12-国家统计局2015年居民收入资料">CN12
+国家统计局｜2015年居民收入资料</h2>
+<p>发布时间/更新：2016年公报；2023归档</p>
+<p>定位：居民收入章节</p>
+<p>统计口径：全国住户人均可支配收入中位数</p>
+<p>选择理由：历史同口径参考</p>
+<p>代表性与局限：名义收入、非工资；未作CPI调整</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899041.html">https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899041.html</a></p>
+<h2 id="cn13-国家统计局2019年居民收入资料">CN13
+国家统计局｜2019年居民收入资料</h2>
+<p>发布时间/更新：2020-01-17</p>
+<p>定位：居民收入章节</p>
+<p>统计口径：全国住户人均可支配收入中位数</p>
+<p>选择理由：历史同口径参考</p>
+<p>代表性与局限：名义收入、非工资；未作CPI调整</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900600.html">https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900600.html</a></p>
+<h2 id="cn14-国家统计局2020年居民收入资料">CN14
+国家统计局｜2020年居民收入资料</h2>
+<p>发布时间/更新：2021-01-18</p>
+<p>定位：居民收入章节</p>
+<p>统计口径：全国住户人均可支配收入中位数</p>
+<p>选择理由：历史同口径参考</p>
+<p>代表性与局限：名义收入、非工资；未作CPI调整</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202101/t20210118_1812464.html">https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202101/t20210118_1812464.html</a></p>
+<h2 id="cn15-国家统计局2021年居民收入资料">CN15
+国家统计局｜2021年居民收入资料</h2>
+<p>发布时间/更新：2022-01-17</p>
+<p>定位：居民收入章节</p>
+<p>统计口径：全国住户人均可支配收入中位数</p>
+<p>选择理由：历史同口径参考</p>
+<p>代表性与局限：名义收入、非工资；未作CPI调整</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901342.html">https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901342.html</a></p>
+<h2 id="cn16-国家统计局2022年居民收入资料">CN16
+国家统计局｜2022年居民收入资料</h2>
+<p>发布时间/更新：2023-01-17</p>
+<p>定位：居民收入章节</p>
+<p>统计口径：全国住户人均可支配收入中位数</p>
+<p>选择理由：历史同口径参考</p>
+<p>代表性与局限：名义收入、非工资；未作CPI调整</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202301/t20230117_1892129.html">https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202301/t20230117_1892129.html</a></p>
+<h2 id="cn17-国家统计局2023年居民收入资料">CN17
+国家统计局｜2023年居民收入资料</h2>
+<p>发布时间/更新：2024-02-28</p>
+<p>定位：居民收入章节</p>
+<p>统计口径：全国住户人均可支配收入中位数</p>
+<p>选择理由：历史同口径参考</p>
+<p>代表性与局限：名义收入、非工资；未作CPI调整</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfb/202402/t20240228_1947915.html">https://www.stats.gov.cn/sj/zxfb/202402/t20240228_1947915.html</a></p>
+<h2 id="cn18-国家统计局2024年居民收入资料">CN18
+国家统计局｜2024年居民收入资料</h2>
+<p>发布时间/更新：2025-02-28</p>
+<p>定位：居民收入章节</p>
+<p>统计口径：全国住户人均可支配收入中位数</p>
+<p>选择理由：历史同口径参考</p>
+<p>代表性与局限：名义收入、非工资；未作CPI调整</p>
+<p>原始链接：<a
+href="https://www.stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html">https://www.stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html</a></p>
+<h2 id="eu01-eurostatses-median-hourly-earnings-all-employees">EU01
+Eurostat｜SES median hourly earnings, all employees</h2>
+<p>发布时间/更新：数据库更新2026-02-09</p>
+<p>定位：earn_ses_pub2s: A, GE10, T, EUR, 2022</p>
+<p>统计口径：2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR</p>
+<p>选择理由：多国协调统计；直接时薪中位数</p>
+<p>代表性与局限：不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示</p>
+<p>原始链接：<a
+href="https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en">https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en</a></p>
+<h2
+id="eu02-eurostatearnings-statistics-methodology-and-distribution">EU02
+Eurostat｜Earnings statistics: methodology and distribution</h2>
+<p>发布时间/更新：数据提取2025-02</p>
+<p>定位：Median gross hourly earnings / Distribution of earnings</p>
+<p>统计口径：2022 SES；每付薪小时；月薪分布为全职等值且含学徒</p>
+<p>选择理由：官方方法、PPS和月薪分位比</p>
+<p>代表性与局限：PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入</p>
+<p>原始链接：<a
+href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics">https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics</a></p>
+<h2 id="us01-美国blsusual-weekly-earnings-2026-q3">US01 美国BLS｜Usual
+weekly earnings, 2026 Q3</h2>
+<p>发布时间/更新：2026-10-21</p>
+<p>定位：Table 5, Total, 16 years and over</p>
+<p>统计口径：CPS住户调查，16岁及以上全职受雇者；约1.222亿加权人数；税前通常周薪，未季调</p>
+<p>选择理由：全国直接分位点，及时</p>
+<p>代表性与局限：不含自雇和兼职；通常周薪不是实际时薪；人数不是样本量</p>
+<p>原始链接：<a
+href="https://www.bls.gov/news.release/archives/wkyeng_10212026.htm">https://www.bls.gov/news.release/archives/wkyeng_10212026.htm</a></p>
+<h2 id="us02-美国blsoews-national-wages-may-2025">US02 美国BLS｜OEWS
+national wages, May 2025</h2>
+<p>发布时间/更新：2026发布；具体日未核验</p>
+<p>定位：Table 1, All occupations</p>
+<p>统计口径：非农机构工资薪金岗位，小时工资</p>
+<p>选择理由：全国岗位时薪中位数，与CPS互补</p>
+<p>代表性与局限：岗位不是独立个人；不含自雇等；不可与CPS周薪相除</p>
+<p>原始链接：<a
+href="https://www.bls.gov/news.release/ocwage.t01.htm">https://www.bls.gov/news.release/ocwage.t01.htm</a></p>
+<h2 id="uk01-英国onsemployee-earnings-in-the-uk-2026">UK01
+英国ONS｜Employee earnings in the UK: 2026</h2>
+<p>发布时间/更新：2026-10-22</p>
+<p>定位：Section 1, Overview</p>
+<p>统计口径：ASHE雇员岗位，2026年4月；全职时薪不含加班</p>
+<p>选择理由：全国雇员岗位抽样，直接中位数</p>
+<p>代表性与局限：暂定值；不含自雇；年薪仅在岗至少一年者</p>
+<p>原始链接：<a
+href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2026">https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2026</a></p>
+<h2 id="uk02-英国onslow-and-high-pay-in-the-uk-2026">UK02 英国ONS｜Low
+and high pay in the UK: 2026</h2>
+<p>发布时间/更新：2026年10月</p>
+<p>定位：Section 3, 6; Figure 1</p>
+<p>统计口径：成人工资率、未受缺勤影响的雇员岗位；时薪不含加班</p>
+<p>选择理由：直接公布P50、低薪和高薪占比</p>
+<p>代表性与局限：暂定值；倍数比例锚点不等同精确分位；2023后方法有变化</p>
+<p>原始链接：<a
+href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/lowandhighpayuk/2026">https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/lowandhighpayuk/2026</a></p>
+<h2 id="au01-澳大利亚absemployee-earnings-august-2025">AU01
+澳大利亚ABS｜Employee earnings, August 2025</h2>
+<p>发布时间/更新：2025-12-12</p>
+<p>定位：Weekly earnings; Hourly earnings; Distribution of earnings</p>
+<p>统计口径：雇员主要工作（全职、兼职），住户劳动力补充调查</p>
+<p>选择理由：直接周薪五分位和小时中位数</p>
+<p>代表性与局限：主要工作非所有收入；此次未取得2026新版</p>
+<p>原始链接：<a
+href="https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/aug-2025">https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/aug-2025</a></p>
+<h2 id="hk01-香港政府统计处2025年收入及工时按年统计调查">HK01
+香港政府统计处｜2025年收入及工时按年统计调查</h2>
+<p>发布时间/更新：2026-03-23</p>
+<p>定位：Table 1.1; Section 5</p>
+<p>统计口径：2025年5—6月；约285.58万覆盖雇员；排除政府雇员、豁免实习生、留宿家佣及零工时者</p>
+<p>选择理由：同一调查直接月薪、小时工资分位和工时中位数</p>
+<p>代表性与局限：非全体就业者；非税后全年薪酬；网页标示非最新一期，本次未核实更新版</p>
+<p>原始链接：<a
+href="https://www.censtatd.gov.hk/en/wbr.html?ecode=B10500142025AN25">https://www.censtatd.gov.hk/en/wbr.html?ecode=B10500142025AN25</a></p>
+<h2 id="sg01-新加坡momgross-monthly-income-from-employment">SG01
+新加坡MOM｜Gross Monthly Income from Employment</h2>
+<p>发布时间/更新：2026-11-30更新</p>
+<p>定位：Summary tables</p>
+<p>统计口径：年中全职就业居民；工资或自雇利润；含雇主/平台CPF</p>
+<p>选择理由：2026全职居民就业收入中位数</p>
+<p>代表性与局限：排除非居民和兼职；含雇主CPF，不是到手工资</p>
+<p>原始链接：<a
+href="https://stats.mom.gov.sg/statistics/income/gross-monthly-income-from-employment/">https://stats.mom.gov.sg/statistics/income/gross-monthly-income-from-employment/</a></p>
+<h2 id="sg02-新加坡momoral-answer-to-pq-on-income-of-pme">SG02
+新加坡MOM｜Oral Answer to PQ on Income of PME</h2>
+<p>发布时间/更新：2026-04-07</p>
+<p>定位：Answer</p>
+<p>统计口径：2025全职居民专业人士、经理及行政人员（PME），不含APT及雇主CPF</p>
+<p>选择理由：直接公布多分位</p>
+<p>代表性与局限：仅职业子群；与SG01分母及CPF口径不同</p>
+<p>原始链接：<a
+href="https://www.mom.gov.sg/newsroom/parliament-questions-and-replies/2026/0407-oral-answer-to-pq-on-income-of-pme">https://www.mom.gov.sg/newsroom/parliament-questions-and-replies/2026/0407-oral-answer-to-pq-on-income-of-pme</a></p>
+<h2
+id="nz01-stats-nzlabour-market-statistics-income-june-2026-quarter">NZ01
+Stats NZ｜Labour market statistics (income): June 2026 quarter</h2>
+<p>发布时间/更新：2026-08-26</p>
+<p>定位：Key facts; Income from all sources collected</p>
+<p>统计口径：HLFS个人税前收入；工资、自雇、转移、全来源分开</p>
+<p>选择理由：全国住户调查直接小时工资和周收入中位数</p>
+<p>代表性与局限：不同来源分母不同；全来源含零/负收入，不是可支配收入；不能相加</p>
+<p>原始链接：<a
+href="https://www.stats.govt.nz/information-releases/labour-market-statistics-income-june-2026-quarter/">https://www.stats.govt.nz/information-releases/labour-market-statistics-income-june-2026-quarter/</a></p>
+<h2
+id="tw01-台湾主计总处114年工業及服務業受僱員工全年總薪資中位數及分布統計結果">TW01
+台湾主计总处｜114年工業及服務業受僱員工全年總薪資中位數及分布統計結果</h2>
+<p>发布时间/更新：2026发布；具体日未核验</p>
+<p>定位：新闻稿一至三；附表链接</p>
+<p>统计口径：2025工业及服务业雇员，全年总薪资含奖金、红利、加班</p>
+<p>选择理由：直接全年工资中位数，区分本籍全职、兼职、全体</p>
+<p>代表性与局限：行业覆盖有限；未取得附件分位表，不补造P90</p>
+<p>原始链接：<a
+href="https://www.stat.gov.tw/News_Content.aspx?n=3703&amp;s=236912">https://www.stat.gov.tw/News_Content.aspx?n=3703&amp;s=236912</a></p>
+<h2 id="mo01-澳门统计暨普查局2026年7月至9月就业调查">MO01
+澳门统计暨普查局｜2026年7月至9月就业调查</h2>
+<p>发布时间/更新：2026-10-30</p>
+<p>定位：月工作收入及调查范围</p>
+<p>统计口径：住宅住户就业调查；居澳就业人口和本地就业居民</p>
+<p>选择理由：2026就业人口月工作收入中位数</p>
+<p>代表性与局限：不含居境外在澳工作者和集体居住单位</p>
+<p>原始链接：<a
+href="https://www.gov.mo/zh-hans/news/947568/">https://www.gov.mo/zh-hans/news/947568/</a></p>
+<h2 id="oe01-oecddecile-ratios-of-gross-earnings">OE01 OECD｜Decile
+ratios of gross earnings</h2>
+<p>发布时间/更新：2026-11-16更新</p>
+<p>定位：DSD_EARNINGS@DEC_I</p>
+<p>统计口径：通常全职受雇者税前D9/D1、D9/D5、D5/D1；需查各国定义</p>
+<p>选择理由：后续扩展分位比的协调数据库</p>
+<p>代表性与局限：本次未取得逐国完整表及元数据，不录数值</p>
+<p>原始链接：<a
+href="https://data-explorer.oecd.org/vis?bp=true&amp;df%5Bag%5D=OECD.ELS.SAE&amp;df%5Bds%5D=dsDisseminateFinalDMZ&amp;df%5Bid%5D=DSD_EARNINGS%40DEC_I&amp;df%5Bvs%5D=1.0&amp;dq=......_T&amp;lc=en&amp;pd=2005%2C&amp;pg=0&amp;snb=2&amp;tm=Decile+ratios+of+gross+earnings&amp;to%5BTIME_PERIOD%5D=false">https://data-explorer.oecd.org/vis?bp=true&amp;df%5Bag%5D=OECD.ELS.SAE&amp;df%5Bds%5D=dsDisseminateFinalDMZ&amp;df%5Bid%5D=DSD_EARNINGS%40DEC_I&amp;df%5Bvs%5D=1.0&amp;dq=......_T&amp;lc=en&amp;pd=2005%2C&amp;pg=0&amp;snb=2&amp;tm=Decile+ratios+of+gross+earnings&amp;to%5BTIME_PERIOD%5D=false</a></p>
+<h2
+id="ca01-statistics-canadaresearch-to-insights-wages-in-canada-1981-to-2024">CA01
+Statistics Canada｜Research to Insights: Wages in Canada, 1981 to
+2024</h2>
+<p>发布时间/更新：2025-06-09</p>
+<p>定位：Summary of key findings</p>
+<p>统计口径：行政记录及劳动力调查；历史实际时薪、分组趋势</p>
+<p>选择理由：官方历史分布研究入口</p>
+<p>代表性与局限：本次未取得当前全国中位数表，增长率不替代水平</p>
+<p>原始链接：<a
+href="https://www150.statcan.gc.ca/n1/pub/11-631-x/11-631-x2025003-eng.htm">https://www150.statcan.gc.ca/n1/pub/11-631-x/11-631-x2025003-eng.htm</a></p>
+</article><footer>资料截点 2026-12-11 · 无外部脚本或字体依赖 · 原始统计链接需联网打开</footer></main><script id="data" type="application/json">{"version": "2.0 evidence edition", "cutoff": "2026-12-11", "rows": [{"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2015全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 19281}, "source": "CN12", "detail": "", "kind": "官方直接分位", "id": "R001", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899041.html", "release": "2016年公报；2023归档", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2015全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 29129}, "source": "CN12", "detail": "", "kind": "官方直接分位", "id": "R002", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899041.html", "release": "2016年公报；2023归档", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "农村居民", "system": "C", "period": "2015全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 10291}, "source": "CN12", "detail": "", "kind": "官方直接分位", "id": "R003", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899041.html", "release": "2016年公报；2023归档", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2019全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 26523}, "source": "CN13", "detail": "", "kind": "官方直接分位", "id": "R004", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900600.html", "release": "2020-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2019全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 39244}, "source": "CN13", "detail": "", "kind": "官方直接分位", "id": "R005", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900600.html", "release": "2020-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "农村居民", "system": "C", "period": "2019全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 14389}, "source": "CN13", "detail": "", "kind": "官方直接分位", "id": "R006", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900600.html", "release": "2020-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2020全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 27540}, "source": "CN14", "detail": "", "kind": "官方直接分位", "id": "R007", "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202101/t20210118_1812464.html", "release": "2021-01-18", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2020全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 40378}, "source": "CN14", "detail": "", "kind": "官方直接分位", "id": "R008", "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202101/t20210118_1812464.html", "release": "2021-01-18", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "农村居民", "system": "C", "period": "2020全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 15204}, "source": "CN14", "detail": "", "kind": "官方直接分位", "id": "R009", "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202101/t20210118_1812464.html", "release": "2021-01-18", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2021全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 29975}, "source": "CN15", "detail": "", "kind": "官方直接分位", "id": "R010", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901342.html", "release": "2022-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2021全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 43504}, "source": "CN15", "detail": "", "kind": "官方直接分位", "id": "R011", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901342.html", "release": "2022-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "农村居民", "system": "C", "period": "2021全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 16902}, "source": "CN15", "detail": "", "kind": "官方直接分位", "id": "R012", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901342.html", "release": "2022-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2022全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 31370}, "source": "CN16", "detail": "", "kind": "官方直接分位", "id": "R013", "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202301/t20230117_1892129.html", "release": "2023-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2022全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 45123}, "source": "CN16", "detail": "", "kind": "官方直接分位", "id": "R014", "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202301/t20230117_1892129.html", "release": "2023-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "农村居民", "system": "C", "period": "2022全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 17734}, "source": "CN16", "detail": "", "kind": "官方直接分位", "id": "R015", "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202301/t20230117_1892129.html", "release": "2023-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2023全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 33036}, "source": "CN17", "detail": "", "kind": "官方直接分位", "id": "R016", "url": "https://www.stats.gov.cn/sj/zxfb/202402/t20240228_1947915.html", "release": "2024-02-28", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2023全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 47122}, "source": "CN17", "detail": "", "kind": "官方直接分位", "id": "R017", "url": "https://www.stats.gov.cn/sj/zxfb/202402/t20240228_1947915.html", "release": "2024-02-28", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2024全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 34707}, "source": "CN18", "detail": "", "kind": "官方直接分位", "id": "R018", "url": "https://www.stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html", "release": "2025-02-28", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2024全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 49302}, "source": "CN18", "detail": "", "kind": "官方直接分位", "id": "R019", "url": "https://www.stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html", "release": "2025-02-28", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "农村居民", "system": "C", "period": "2024全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 19605}, "source": "CN18", "detail": "", "kind": "官方直接分位", "id": "R020", "url": "https://www.stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html", "release": "2025-02-28", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2025全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 36231}, "source": "CN01", "detail": "", "kind": "官方直接分位", "id": "R021", "url": "https://www.stats.gov.cn/sj/zxfbhjd/202601/t20260119_1962321.html", "release": "2026-01-19", "scope": "住户调查；家庭人均可支配收入（工资、经营、财产、转移收入）；城乡分类", "why": "全国统一住户抽样，可反映居民生活资源典型水平", "limit": "不是个人工资，不能推出就业者百分位", "locator": "一、居民收入情况；附注", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2025全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 51115}, "source": "CN01", "detail": "", "kind": "官方直接分位", "id": "R022", "url": "https://www.stats.gov.cn/sj/zxfbhjd/202601/t20260119_1962321.html", "release": "2026-01-19", "scope": "住户调查；家庭人均可支配收入（工资、经营、财产、转移收入）；城乡分类", "why": "全国统一住户抽样，可反映居民生活资源典型水平", "limit": "不是个人工资，不能推出就业者百分位", "locator": "一、居民收入情况；附注", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "农村居民", "system": "C", "period": "2025全年", "metric": "家庭人均可支配收入", "unit": "CNY/年", "quantiles": {"50": 20711}, "source": "CN01", "detail": "", "kind": "官方直接分位", "id": "R023", "url": "https://www.stats.gov.cn/sj/zxfbhjd/202601/t20260119_1962321.html", "release": "2026-01-19", "scope": "住户调查；家庭人均可支配收入（工资、经营、财产、转移收入）；城乡分类", "why": "全国统一住户抽样，可反映居民生活资源典型水平", "limit": "不是个人工资，不能推出就业者百分位", "locator": "一、居民收入情况；附注", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "全国居民", "system": "C", "period": "2026前三季度", "metric": "家庭人均可支配收入", "unit": "CNY/9个月", "quantiles": {"50": 28388}, "source": "CN02", "detail": "累计非全年", "kind": "官方直接分位", "id": "R024", "url": "https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965612.html", "release": "2026-10-19", "scope": "前三季度累计家庭人均可支配收入；住户调查", "why": "核验2026年已公布的居民收入", "limit": "非全年；不是个人薪资", "locator": "一、居民收入情况；表1", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "城镇居民", "system": "C", "period": "2026前三季度", "metric": "家庭人均可支配收入", "unit": "CNY/9个月", "quantiles": {"50": 39728}, "source": "CN02", "detail": "累计非全年", "kind": "官方直接分位", "id": "R025", "url": "https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965612.html", "release": "2026-10-19", "scope": "前三季度累计家庭人均可支配收入；住户调查", "why": "核验2026年已公布的居民收入", "limit": "非全年；不是个人薪资", "locator": "一、居民收入情况；表1", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "农村居民", "system": "C", "period": "2026前三季度", "metric": "家庭人均可支配收入", "unit": "CNY/9个月", "quantiles": {"50": 15895}, "source": "CN02", "detail": "累计非全年", "kind": "官方直接分位", "id": "R026", "url": "https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965612.html", "release": "2026-10-19", "scope": "前三季度累计家庭人均可支配收入；住户调查", "why": "核验2026年已公布的居民收入", "limit": "非全年；不是个人薪资", "locator": "一、居民收入情况；表1", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·全行业", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 37800, "25": 48000, "50": 63693, "75": 93600, "90": 142000}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R027", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·博士及以上", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 99322, "25": 121935, "50": 162000, "75": 253229, "90": 335680}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R028", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·硕士", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 60300, "25": 81664, "50": 130696, "75": 212424, "90": 339181}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R029", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·本科", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 49000, "25": 63246, "50": 90952, "75": 137159, "90": 206783}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R030", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·大专", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 41100, "25": 50254, "50": 66819, "75": 94780, "90": 134333}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R031", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·高中/中专/技校", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 36173, "25": 44704, "50": 56979, "75": 75600, "90": 101705}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R032", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·初中及以下", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 33552, "25": 39285, "50": 50144, "75": 65284, "90": 86688}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R033", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·工龄0–3年", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 36000, "25": 44000, "50": 57600, "75": 78595, "90": 114492}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R034", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·工龄4–5年", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 37200, "25": 46939, "50": 61349, "75": 85639, "90": 120000}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R035", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·工龄6–10年", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 38400, "25": 48000, "50": 63440, "75": 90000, "90": 128804}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R036", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·工龄11–20年", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 40646, "25": 51115, "50": 69855, "75": 101389, "90": 152607}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R037", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·工龄20年以上", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 36009, "25": 45615, "50": 60116, "75": 89997, "90": 141069}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R038", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·高层管理", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 53880, "25": 70500, "50": 107451, "75": 175450, "90": 285322}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R039", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·中层管理", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 49000, "25": 62697, "50": 90060, "75": 137668, "90": 212226}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R040", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "川渝·基层管理", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 40323, "25": 51600, "50": 73200, "75": 111508, "90": 170500}, "source": "CN06", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R041", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·全行业", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 43390, "25": 50547, "50": 64174, "75": 89693, "90": 130773}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R042", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·农林牧渔", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 40780, "25": 45946, "50": 54889, "75": 71009, "90": 96093}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R043", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·采矿", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 42032, "25": 49005, "50": 64161, "75": 90534, "90": 146428}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R044", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·制造", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 44781, "25": 52739, "50": 67159, "75": 92346, "90": 132083}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R045", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·电力燃气水", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 50472, "25": 64459, "50": 96895, "75": 137856, "90": 189332}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R046", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·建筑", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 45277, "25": 52594, "50": 65782, "75": 91230, "90": 128450}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R047", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·批零", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 42816, "25": 49564, "50": 63203, "75": 89913, "90": 126529}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R048", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·住宿餐饮", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 40428, "25": 44885, "50": 54031, "75": 72181, "90": 97654}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R049", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·信息软件IT", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 45022, "25": 53415, "50": 67771, "75": 96249, "90": 137016}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R050", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·金融", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 74980, "25": 106645, "50": 153758, "75": 223182, "90": 325851}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R051", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·房地产", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 41320, "25": 46790, "50": 58704, "75": 82874, "90": 127161}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R052", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·科研技术", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 45295, "25": 53640, "50": 69249, "75": 100069, "90": 150199}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R053", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·水利环境", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 43560, "25": 53040, "50": 70745, "75": 94709, "90": 142529}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R054", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·居民服务", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 40760, "25": 45593, "50": 54540, "75": 68690, "90": 94431}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R055", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·教育", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 42040, "25": 48052, "50": 58097, "75": 79956, "90": 120017}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R056", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·卫生社会工作", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 42025, "25": 48016, "50": 61179, "75": 88564, "90": 135205}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R057", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "重庆·文化体育娱乐", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 41770, "25": 48168, "50": 58846, "75": 78147, "90": 103642}, "source": "CN07", "detail": "地方企业调查，非全国", "kind": "官方直接分位", "id": "R058", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位", "grade": "A（限定对象）"}, {"area": "中国大陆", "group": "广安·全行业", "system": "A", "period": "2025全年", "metric": "企业从业人员年工资价位", "unit": "CNY/年", "quantiles": {"10": 31000, "25": 44100, "50": 60000, "75": 85000, "90": 118800}, "source": "CN08", "detail": "原值万元/年×10000", "kind": "官方直接分位", "id": "R059", "url": "https://www.guanganqu.gov.cn/zfxxgk/c104189/pc/content/content_2082381575734898688.html", "release": "2026-07-29", "scope": "18行业184户企业、21,151职工；地区行业分层PPS抽样；调查样本企业全部职工", "why": "有抽样说明和直接分位点", "limit": "地方样本；不含全部就业人群；与川渝可能重叠", "locator": "第一部分整体工资价位，万元/年乘10000", "grade": "A（限定对象）"}, {"area": "美国", "group": "全职工资薪金劳动者", "system": "A", "period": "2026 Q3", "metric": "税前通常周薪", "unit": "USD/周", "quantiles": {"10": 634, "25": 849, "50": 1232, "75": 1908, "90": 2919}, "source": "US01", "detail": "", "kind": "官方直接分位", "id": "R060", "url": "https://www.bls.gov/news.release/archives/wkyeng_10212026.htm", "release": "2026-10-21", "scope": "CPS住户调查，16岁及以上全职受雇者；约1.222亿加权人数；税前通常周薪，未季调", "why": "全国直接分位点，及时", "limit": "不含自雇和兼职；通常周薪不是实际时薪；人数不是样本量", "locator": "Table 5, Total, 16 years and over", "grade": "A（限定对象）"}, {"area": "美国", "group": "全职业岗位", "system": "A", "period": "2025-05", "metric": "岗位小时工资", "unit": "USD/小时", "quantiles": {"50": 24.51}, "source": "US02", "detail": "", "kind": "官方直接分位", "id": "R061", "url": "https://www.bls.gov/news.release/ocwage.t01.htm", "release": "2026发布；具体日未核验", "scope": "非农机构工资薪金岗位，小时工资", "why": "全国岗位时薪中位数，与CPS互补", "limit": "岗位不是独立个人；不含自雇等；不可与CPS周薪相除", "locator": "Table 1, All occupations", "grade": "A（限定对象）"}, {"area": "英国", "group": "全职雇员岗位", "system": "A", "period": "2026-04", "metric": "税前时薪（不含加班）", "unit": "GBP/小时", "quantiles": {"50": 20.81}, "source": "UK01", "detail": "暂定值", "kind": "官方直接分位", "id": "R062", "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2026", "release": "2026-10-22", "scope": "ASHE雇员岗位，2026年4月；全职时薪不含加班", "why": "全国雇员岗位抽样，直接中位数", "limit": "暂定值；不含自雇；年薪仅在岗至少一年者", "locator": "Section 1, Overview", "grade": "A（限定对象）"}, {"area": "英国", "group": "全职雇员岗位", "system": "A", "period": "2026-04", "metric": "税前周薪", "unit": "GBP/周", "quantiles": {"50": 811.2}, "source": "UK01", "detail": "暂定值", "kind": "官方直接分位", "id": "R063", "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2026", "release": "2026-10-22", "scope": "ASHE雇员岗位，2026年4月；全职时薪不含加班", "why": "全国雇员岗位抽样，直接中位数", "limit": "暂定值；不含自雇；年薪仅在岗至少一年者", "locator": "Section 1, Overview", "grade": "A（限定对象）"}, {"area": "英国", "group": "在岗至少一年全职雇员", "system": "A", "period": "2026-04", "metric": "税前年薪", "unit": "GBP/年", "quantiles": {"50": 40911}, "source": "UK01", "detail": "暂定值", "kind": "官方直接分位", "id": "R064", "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2026", "release": "2026-10-22", "scope": "ASHE雇员岗位，2026年4月；全职时薪不含加班", "why": "全国雇员岗位抽样，直接中位数", "limit": "暂定值；不含自雇；年薪仅在岗至少一年者", "locator": "Section 1, Overview", "grade": "A（限定对象）"}, {"area": "英国", "group": "全部符合条件的雇员岗位", "system": "A", "period": "2026-04", "metric": "税前时薪（不含加班）", "unit": "GBP/小时", "quantiles": {"50": 19}, "source": "UK02", "detail": "低于2/3倍占2.8%，至少1.5倍占23.7%；暂定", "kind": "官方直接分位", "id": "R065", "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/lowandhighpayuk/2026", "release": "2026年10月", "scope": "成人工资率、未受缺勤影响的雇员岗位；时薪不含加班", "why": "直接公布P50、低薪和高薪占比", "limit": "暂定值；倍数比例锚点不等同精确分位；2023后方法有变化", "locator": "Section 3, 6; Figure 1", "grade": "A（限定对象）"}, {"area": "澳大利亚", "group": "雇员主要工作", "system": "A", "period": "2025-08", "metric": "周薪", "unit": "AUD/周", "quantiles": {"10": 450, "25": 900, "50": 1425, "75": 2127, "90": 3000}, "source": "AU01", "detail": "", "kind": "官方直接分位", "id": "R066", "url": "https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/aug-2025", "release": "2025-12-12", "scope": "雇员主要工作（全职、兼职），住户劳动力补充调查", "why": "直接周薪五分位和小时中位数", "limit": "主要工作非所有收入；此次未取得2026新版", "locator": "Weekly earnings; Hourly earnings; Distribution of earnings", "grade": "A（限定对象）"}, {"area": "澳大利亚", "group": "雇员主要工作", "system": "A", "period": "2025-08", "metric": "小时工资", "unit": "AUD/小时", "quantiles": {"50": 42.9}, "source": "AU01", "detail": "", "kind": "官方直接分位", "id": "R067", "url": "https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/aug-2025", "release": "2025-12-12", "scope": "雇员主要工作（全职、兼职），住户劳动力补充调查", "why": "直接周薪五分位和小时中位数", "limit": "主要工作非所有收入；此次未取得2026新版", "locator": "Weekly earnings; Hourly earnings; Distribution of earnings", "grade": "A（限定对象）"}, {"area": "中国香港", "group": "调查覆盖雇员", "system": "A", "period": "2025-05/06", "metric": "月工资", "unit": "HKD/月", "quantiles": {"10": 11000, "25": 15300, "50": 21200, "75": 33000, "90": 51300}, "source": "HK01", "detail": "", "kind": "官方直接分位", "id": "R068", "url": "https://www.censtatd.gov.hk/en/wbr.html?ecode=B10500142025AN25", "release": "2026-03-23", "scope": "2025年5—6月；约285.58万覆盖雇员；排除政府雇员、豁免实习生、留宿家佣及零工时者", "why": "同一调查直接月薪、小时工资分位和工时中位数", "limit": "非全体就业者；非税后全年薪酬；网页标示非最新一期，本次未核实更新版", "locator": "Table 1.1; Section 5", "grade": "A（限定对象）"}, {"area": "中国香港", "group": "调查覆盖雇员", "system": "A", "period": "2025-05/06", "metric": "小时工资", "unit": "HKD/小时", "quantiles": {"10": 51.1, "25": 61.3, "50": 85.7, "75": 135.9, "90": 214.2}, "source": "HK01", "detail": "", "kind": "官方直接分位", "id": "R069", "url": "https://www.censtatd.gov.hk/en/wbr.html?ecode=B10500142025AN25", "release": "2026-03-23", "scope": "2025年5—6月；约285.58万覆盖雇员；排除政府雇员、豁免实习生、留宿家佣及零工时者", "why": "同一调查直接月薪、小时工资分位和工时中位数", "limit": "非全体就业者；非税后全年薪酬；网页标示非最新一期，本次未核实更新版", "locator": "Table 1.1; Section 5", "grade": "A（限定对象）"}, {"area": "中国香港", "group": "调查覆盖雇员", "system": "A", "period": "2024-05/06", "metric": "月工资", "unit": "HKD/月", "quantiles": {"10": 10700, "25": 14800, "50": 20500, "75": 32000, "90": 50000}, "source": "HK01", "detail": "", "kind": "官方直接分位", "id": "R070", "url": "https://www.censtatd.gov.hk/en/wbr.html?ecode=B10500142025AN25", "release": "2026-03-23", "scope": "2025年5—6月；约285.58万覆盖雇员；排除政府雇员、豁免实习生、留宿家佣及零工时者", "why": "同一调查直接月薪、小时工资分位和工时中位数", "limit": "非全体就业者；非税后全年薪酬；网页标示非最新一期，本次未核实更新版", "locator": "Table 1.1; Section 5", "grade": "A（限定对象）"}, {"area": "中国香港", "group": "调查覆盖雇员", "system": "A", "period": "2024-05/06", "metric": "小时工资", "unit": "HKD/小时", "quantiles": {"10": 49.3, "25": 59.2, "50": 82.9, "75": 131.5, "90": 209.3}, "source": "HK01", "detail": "", "kind": "官方直接分位", "id": "R071", "url": "https://www.censtatd.gov.hk/en/wbr.html?ecode=B10500142025AN25", "release": "2026-03-23", "scope": "2025年5—6月；约285.58万覆盖雇员；排除政府雇员、豁免实习生、留宿家佣及零工时者", "why": "同一调查直接月薪、小时工资分位和工时中位数", "limit": "非全体就业者；非税后全年薪酬；网页标示非最新一期，本次未核实更新版", "locator": "Table 1.1; Section 5", "grade": "A（限定对象）"}, {"area": "新加坡", "group": "全职就业居民", "system": "B", "period": "2026年中", "metric": "含雇主/平台CPF月就业收入", "unit": "SGD/月", "quantiles": {"50": 6021}, "source": "SG01", "detail": "", "kind": "官方直接分位", "id": "R072", "url": "https://stats.mom.gov.sg/statistics/income/gross-monthly-income-from-employment/", "release": "2026-11-30更新", "scope": "年中全职就业居民；工资或自雇利润；含雇主/平台CPF", "why": "2026全职居民就业收入中位数", "limit": "排除非居民和兼职；含雇主CPF，不是到手工资", "locator": "Summary tables", "grade": "A（限定对象）"}, {"area": "新加坡", "group": "全职就业居民", "system": "B", "period": "2025年中", "metric": "含雇主/平台CPF月就业收入", "unit": "SGD/月", "quantiles": {"50": 5775}, "source": "SG01", "detail": "", "kind": "官方直接分位", "id": "R073", "url": "https://stats.mom.gov.sg/statistics/income/gross-monthly-income-from-employment/", "release": "2026-11-30更新", "scope": "年中全职就业居民；工资或自雇利润；含雇主/平台CPF", "why": "2026全职居民就业收入中位数", "limit": "排除非居民和兼职；含雇主CPF，不是到手工资", "locator": "Summary tables", "grade": "A（限定对象）"}, {"area": "新加坡", "group": "全职居民PME", "system": "B", "period": "2025", "metric": "月就业收入（不含雇主CPF）", "unit": "SGD/月", "quantiles": {"10": 4500, "20": 5400, "25": 6000, "50": 8400, "75": 12100, "80": 13900}, "source": "SG02", "detail": "", "kind": "官方直接分位", "id": "R074", "url": "https://www.mom.gov.sg/newsroom/parliament-questions-and-replies/2026/0407-oral-answer-to-pq-on-income-of-pme", "release": "2026-04-07", "scope": "2025全职居民专业人士、经理及行政人员（PME），不含APT及雇主CPF", "why": "直接公布多分位", "limit": "仅职业子群；与SG01分母及CPF口径不同", "locator": "Answer", "grade": "A（限定对象）"}, {"area": "新西兰", "group": "工资薪金收入者", "system": "A", "period": "2026 Q2", "metric": "税前小时工资", "unit": "NZD/小时", "quantiles": {"50": 35.96}, "source": "NZ01", "detail": "", "kind": "官方直接分位", "id": "R075", "url": "https://www.stats.govt.nz/information-releases/labour-market-statistics-income-june-2026-quarter/", "release": "2026-08-26", "scope": "HLFS个人税前收入；工资、自雇、转移、全来源分开", "why": "全国住户调查直接小时工资和周收入中位数", "limit": "不同来源分母不同；全来源含零/负收入，不是可支配收入；不能相加", "locator": "Key facts; Income from all sources collected", "grade": "A（限定对象）"}, {"area": "新西兰", "group": "工资薪金收入者", "system": "A", "period": "2026 Q2", "metric": "税前周收入", "unit": "NZD/周", "quantiles": {"50": 1419}, "source": "NZ01", "detail": "", "kind": "官方直接分位", "id": "R076", "url": "https://www.stats.govt.nz/information-releases/labour-market-statistics-income-june-2026-quarter/", "release": "2026-08-26", "scope": "HLFS个人税前收入；工资、自雇、转移、全来源分开", "why": "全国住户调查直接小时工资和周收入中位数", "limit": "不同来源分母不同；全来源含零/负收入，不是可支配收入；不能相加", "locator": "Key facts; Income from all sources collected", "grade": "A（限定对象）"}, {"area": "新西兰", "group": "自雇收入者", "system": "B", "period": "2026 Q2", "metric": "税前自雇周收入", "unit": "NZD/周", "quantiles": {"50": 959}, "source": "NZ01", "detail": "仅自雇子群", "kind": "官方直接分位", "id": "R077", "url": "https://www.stats.govt.nz/information-releases/labour-market-statistics-income-june-2026-quarter/", "release": "2026-08-26", "scope": "HLFS个人税前收入；工资、自雇、转移、全来源分开", "why": "全国住户调查直接小时工资和周收入中位数", "limit": "不同来源分母不同；全来源含零/负收入，不是可支配收入；不能相加", "locator": "Key facts; Income from all sources collected", "grade": "A（限定对象）"}, {"area": "新西兰", "group": "所有调查人口", "system": "C", "period": "2026 Q2", "metric": "个人全来源税前周收入", "unit": "NZD/周", "quantiles": {"50": 962}, "source": "NZ01", "detail": "含零/负收入", "kind": "官方直接分位", "id": "R078", "url": "https://www.stats.govt.nz/information-releases/labour-market-statistics-income-june-2026-quarter/", "release": "2026-08-26", "scope": "HLFS个人税前收入；工资、自雇、转移、全来源分开", "why": "全国住户调查直接小时工资和周收入中位数", "limit": "不同来源分母不同；全来源含零/负收入，不是可支配收入；不能相加", "locator": "Key facts; Income from all sources collected", "grade": "A（限定对象）"}, {"area": "中国台湾", "group": "全体工业服务业雇员", "system": "A", "period": "2025全年", "metric": "全年总薪资", "unit": "TWD/年", "quantiles": {"50": 566000}, "source": "TW01", "detail": "", "kind": "官方直接分位", "id": "R079", "url": "https://www.stat.gov.tw/News_Content.aspx?n=3703&s=236912", "release": "2026发布；具体日未核验", "scope": "2025工业及服务业雇员，全年总薪资含奖金、红利、加班", "why": "直接全年工资中位数，区分本籍全职、兼职、全体", "limit": "行业覆盖有限；未取得附件分位表，不补造P90", "locator": "新闻稿一至三；附表链接", "grade": "A（限定对象）"}, {"area": "中国台湾", "group": "本籍全职雇员", "system": "A", "period": "2025全年", "metric": "全年总薪资", "unit": "TWD/年", "quantiles": {"50": 602000}, "source": "TW01", "detail": "", "kind": "官方直接分位", "id": "R080", "url": "https://www.stat.gov.tw/News_Content.aspx?n=3703&s=236912", "release": "2026发布；具体日未核验", "scope": "2025工业及服务业雇员，全年总薪资含奖金、红利、加班", "why": "直接全年工资中位数，区分本籍全职、兼职、全体", "limit": "行业覆盖有限；未取得附件分位表，不补造P90", "locator": "新闻稿一至三；附表链接", "grade": "A（限定对象）"}, {"area": "中国台湾", "group": "兼职雇员", "system": "A", "period": "2025全年", "metric": "全年总薪资", "unit": "TWD/年", "quantiles": {"50": 230000}, "source": "TW01", "detail": "", "kind": "官方直接分位", "id": "R081", "url": "https://www.stat.gov.tw/News_Content.aspx?n=3703&s=236912", "release": "2026发布；具体日未核验", "scope": "2025工业及服务业雇员，全年总薪资含奖金、红利、加班", "why": "直接全年工资中位数，区分本籍全职、兼职、全体", "limit": "行业覆盖有限；未取得附件分位表，不补造P90", "locator": "新闻稿一至三；附表链接", "grade": "A（限定对象）"}, {"area": "中国澳门", "group": "居澳就业人口", "system": "B", "period": "2026 Q3", "metric": "月工作收入", "unit": "MOP/月", "quantiles": {"50": 18000}, "source": "MO01", "detail": "", "kind": "官方直接分位", "id": "R082", "url": "https://www.gov.mo/zh-hans/news/947568/", "release": "2026-10-30", "scope": "住宅住户就业调查；居澳就业人口和本地就业居民", "why": "2026就业人口月工作收入中位数", "limit": "不含居境外在澳工作者和集体居住单位", "locator": "月工作收入及调查范围", "grade": "A（限定对象）"}, {"area": "中国澳门", "group": "本地就业居民", "system": "B", "period": "2026 Q3", "metric": "月工作收入", "unit": "MOP/月", "quantiles": {"50": 20500}, "source": "MO01", "detail": "", "kind": "官方直接分位", "id": "R083", "url": "https://www.gov.mo/zh-hans/news/947568/", "release": "2026-10-30", "scope": "住宅住户就业调查；居澳就业人口和本地就业居民", "why": "2026就业人口月工作收入中位数", "limit": "不含居境外在澳工作者和集体居住单位", "locator": "月工作收入及调查范围", "grade": "A（限定对象）"}, {"area": "比利时", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 23.84}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R084", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "保加利亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 4.05}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R085", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "捷克", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 8.23}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R086", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "丹麦", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 29.83}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R087", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "德国", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 19.39}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R088", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "爱沙尼亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 9.38}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R089", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "爱尔兰", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 20.25}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R090", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "希腊", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 8.0}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R091", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "西班牙", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 11.02}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R092", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "法国", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 16.81}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R093", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "克罗地亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 6.82}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R094", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "意大利", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 13.05}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R095", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "塞浦路斯", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 9.3}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R096", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "拉脱维亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 7.15}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R097", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "立陶宛", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 8.82}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R098", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "卢森堡", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 23.99}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R099", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "匈牙利", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 5.73}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R100", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "马耳他", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 10.3}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R101", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "荷兰", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 18.95}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R102", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "奥地利", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 17.65}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R103", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "波兰", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 6.9}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R104", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "葡萄牙", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 6.24}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R105", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "罗马尼亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 5.55}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R106", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "斯洛文尼亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 10.47}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R107", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "斯洛伐克", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 7.72}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R108", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "芬兰", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 19.33}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R109", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "瑞典", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 19.29}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R110", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "冰岛", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 25.36}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R111", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "挪威", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 28.67}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R112", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "瑞士", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 37.64}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R113", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "波黑", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 4.83}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R114", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "北马其顿", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 3.89}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R115", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "阿尔巴尼亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 2.47}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R116", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "塞尔维亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资", "unit": "EUR/小时", "quantiles": {"50": 4.43}, "source": "EU01", "detail": "原表欧元；非实际工作时数", "kind": "官方直接分位", "id": "R117", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022", "grade": "A（限定对象）"}, {"area": "丹麦", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 22.4}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R118", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "比利时", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 21.3}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R119", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "卢森堡", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 18.4}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R120", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "德国", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 17.3}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R121", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "爱尔兰", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 17}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R122", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "保加利亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 6.7}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R123", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "葡萄牙", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 7.4}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R124", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "匈牙利", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 8.9}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R125", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "拉脱维亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 8.9}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R126", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "克罗地亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 9.4}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R127", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "斯洛伐克", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 9.7}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R128", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "希腊", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 9.8}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R129", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "罗马尼亚", "group": "SES覆盖雇员", "system": "A", "period": "2022-10参考月", "metric": "税前每付薪小时工资（PPS）", "unit": "PPS/小时", "quantiles": {"50": 9.9}, "source": "EU02", "detail": "欧盟购买力标准，非全球PPP国际元；官方一位小数", "kind": "官方直接分位", "id": "R130", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A（限定对象）"}, {"area": "塞浦路斯", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"50": 1, "90": 2.5}, "source": "EU02", "detail": "P90/P50=2.5；P50/P10=未核验；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R131", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "保加利亚", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.556, "50": 1, "90": 2.4}, "source": "EU02", "detail": "P90/P50=2.4；P50/P10=1.8；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R132", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "葡萄牙", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.769, "50": 1, "90": 2.4}, "source": "EU02", "detail": "P90/P50=2.4；P50/P10=1.3；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R133", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "罗马尼亚", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"50": 1, "90": 2.4}, "source": "EU02", "detail": "P90/P50=2.4；P50/P10=未核验；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R134", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "爱尔兰", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"50": 1, "90": 2.2}, "source": "EU02", "detail": "P90/P50=2.2；P50/P10=未核验；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R135", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "卢森堡", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"50": 1, "90": 2.2}, "source": "EU02", "detail": "P90/P50=2.2；P50/P10=未核验；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R136", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "拉脱维亚", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.5, "50": 1, "90": 2.2}, "source": "EU02", "detail": "P90/P50=2.2；P50/P10=2.0；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R137", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "匈牙利", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.556, "50": 1, "90": 2.1}, "source": "EU02", "detail": "P90/P50=2.1；P50/P10=1.8；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R138", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "瑞典", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.714, "50": 1, "90": 1.6}, "source": "EU02", "detail": "P90/P50=1.6；P50/P10=1.4；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R139", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "比利时", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.556, "50": 1, "90": 1.6}, "source": "EU02", "detail": "P90/P50=1.6；P50/P10=1.8；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R140", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "芬兰", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.714, "50": 1, "90": 1.7}, "source": "EU02", "detail": "P90/P50=1.7；P50/P10=1.4；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R141", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "丹麦", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"50": 1, "90": 1.7}, "source": "EU02", "detail": "P90/P50=1.7；P50/P10=未核验；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R142", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "德国", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.526, "50": 1}, "source": "EU02", "detail": "P90/P50=未核验；P50/P10=1.9；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R143", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "爱沙尼亚", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.556, "50": 1}, "source": "EU02", "detail": "P90/P50=未核验；P50/P10=1.8；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R144", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "立陶宛", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.556, "50": 1}, "source": "EU02", "detail": "P90/P50=未核验；P50/P10=1.8；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R145", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}, {"area": "意大利", "group": "SES雇员（全职等值，含学徒）", "system": "A", "period": "2022-10参考月", "metric": "税前月薪相对中位数", "unit": "倍", "quantiles": {"10": 0.714, "50": 1}, "source": "EU02", "detail": "P90/P50=未核验；P50/P10=1.4；P10为倒数计算；源比率已取整，不能乘小时工资。", "kind": "官方比率/计算", "id": "R146", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings", "grade": "A/C（公布比率及计算）"}], "sources": [{"id": "CN01", "agency": "国家统计局", "title": "2025年居民收入和消费支出情况", "url": "https://www.stats.gov.cn/sj/zxfbhjd/202601/t20260119_1962321.html", "release": "2026-01-19", "scope": "住户调查；家庭人均可支配收入（工资、经营、财产、转移收入）；城乡分类", "why": "全国统一住户抽样，可反映居民生活资源典型水平", "limit": "不是个人工资，不能推出就业者百分位", "locator": "一、居民收入情况；附注"}, {"id": "CN02", "agency": "国家统计局", "title": "2026年前三季度居民收入和消费支出情况", "url": "https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965612.html", "release": "2026-10-19", "scope": "前三季度累计家庭人均可支配收入；住户调查", "why": "核验2026年已公布的居民收入", "limit": "非全年；不是个人薪资", "locator": "一、居民收入情况；表1"}, {"id": "CN03", "agency": "国家统计局", "title": "2025年国民经济和社会发展统计公报", "url": "https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1962662.html", "release": "2026-02-28", "scope": "按调查户人均收入排序分为五等份，公布组内人均收入", "why": "核实五等份分组含义", "limit": "组内均值不是分位点；家庭五等份不等于人口五等份", "locator": "九；注64"}, {"id": "CN04", "agency": "国家统计局", "title": "2025年城镇单位就业人员年平均工资情况", "url": "https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html", "release": "2026-05-15", "scope": "城镇5人及以上法人单位；税前工资总额", "why": "仅用于辨别不适合本研究的统计", "limit": "仅平均工资，排除个体工商户和自由职业者等；不纳入分位数据", "locator": "附注：统计范围、指标解释"}, {"id": "CN05", "agency": "国家统计局/人社部", "title": "企业薪酬统计调查制度", "url": "https://www.stats.gov.cn/fw/bmdcxmsp/bmzd/202506/t20250604_1960016.html", "release": "2025-06-04", "scope": "企业法人单位及职业人员；18行业年度抽样、平台重点调查", "why": "核实企业工资价位调查制度", "limit": "全国制度不等于已取得全国分位表；不覆盖全体就业形式", "locator": "三至六"}, {"id": "CN06", "agency": "重庆市人社局", "title": "川渝地区2025年度人力资源市场工资价位和企业人工成本信息", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260828_15992326.html", "release": "2026-08-28", "scope": "18行业、14,247户企业、173.69万职工；全年工资价位（元/年）", "why": "直接公布五个分位点及学历、工龄、岗位分组", "limit": "区域企业调查，非全国或自雇人群；未取得个体权重、置信区间；不等同税后工资", "locator": "第一部分表一至四；不采用人工成本表"}, {"id": "CN07", "agency": "重庆市人社局", "title": "重庆市2025年度人力资源市场工资价位和企业人工成本信息", "url": "https://rlsbj.cq.gov.cn/zwxx_182/tzgg/202608/t20260824_15970019.html", "release": "2026-08-24", "scope": "18行业、5,894户企业、57.61万职工；全年工资价位", "why": "全行业与分行业直接分位数", "limit": "地方企业样本，与川渝可能重叠；不能代表全国；税扣细节未逐项核验", "locator": "第一部分：分行业门类企业工资价位"}, {"id": "CN08", "agency": "广安市人社局", "title": "广安市2025年人力资源市场工资价位和行业人工成本信息", "url": "https://www.guanganqu.gov.cn/zfxxgk/c104189/pc/content/content_2082381575734898688.html", "release": "2026-07-29", "scope": "18行业184户企业、21,151职工；地区行业分层PPS抽样；调查样本企业全部职工", "why": "有抽样说明和直接分位点", "limit": "地方样本；不含全部就业人群；与川渝可能重叠", "locator": "第一部分整体工资价位，万元/年乘10000"}, {"id": "CN09", "agency": "北京大学中国社会科学调查中心", "title": "CFPS项目介绍", "url": "https://www.isss.pku.edu.cn/sjsj/cfpsxm/index.htm", "release": "未列日期", "scope": "个人、家庭、社区追踪调查；2010基线，两年一轮", "why": "全国个人劳动收入分布需代表性微观数据", "limit": "未取得微观数据及权重，不能计算全国个人工资P50", "locator": "项目介绍"}, {"id": "CN10", "agency": "北京大学中国社会科学调查中心", "title": "CFPS 2026圆满收官", "url": "https://www.isss.pku.edu.cn/sylb/cee2fa3803ba4300b7975ec8e681be80.htm", "release": "2026-11-24", "scope": "第九轮；约3.5万名受访者；2026年6—10月调查", "why": "核验2026调查进度", "limit": "收官公告并非分位发布；本次未取得该轮微观数据", "locator": "公告正文"}, {"id": "CN11", "agency": "北京大学CFPS", "title": "收入与支出常见问题", "url": "https://www.isss.pku.edu.cn/cfps/cjwt/sryzc/1201867cfps1356842.htm", "release": "未核验日期", "scope": "个人收入主要针对工资；除五个大省外其他省份不自代表，社区不自代表", "why": "限制省市推断和个人经营收入估计", "limit": "不可随意细分省市或将家庭收入强行分到个人", "locator": "家庭人均收入分位及个人收入问答"}, {"id": "CN12", "agency": "国家统计局", "title": "2015年居民收入资料", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899041.html", "release": "2016年公报；2023归档", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节"}, {"id": "CN13", "agency": "国家统计局", "title": "2019年居民收入资料", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900600.html", "release": "2020-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节"}, {"id": "CN14", "agency": "国家统计局", "title": "2020年居民收入资料", "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202101/t20210118_1812464.html", "release": "2021-01-18", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节"}, {"id": "CN15", "agency": "国家统计局", "title": "2021年居民收入资料", "url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901342.html", "release": "2022-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节"}, {"id": "CN16", "agency": "国家统计局", "title": "2022年居民收入资料", "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202301/t20230117_1892129.html", "release": "2023-01-17", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节"}, {"id": "CN17", "agency": "国家统计局", "title": "2023年居民收入资料", "url": "https://www.stats.gov.cn/sj/zxfb/202402/t20240228_1947915.html", "release": "2024-02-28", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节"}, {"id": "CN18", "agency": "国家统计局", "title": "2024年居民收入资料", "url": "https://www.stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html", "release": "2025-02-28", "scope": "全国住户人均可支配收入中位数", "why": "历史同口径参考", "limit": "名义收入、非工资；未作CPI调整", "locator": "居民收入章节"}, {"id": "EU01", "agency": "Eurostat", "title": "SES median hourly earnings, all employees", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s__custom_16471552/default/table?lang=en", "release": "数据库更新2026-02-09", "scope": "2022参考月（通常10月）；10人及以上企业，含全职兼职；排除学徒、农业、公共行政等；税前每付薪小时，EUR", "why": "多国协调统计；直接时薪中位数", "limit": "不是实际工时或所有就业人员；2026更新不是2026观测；非欧元国家也以原表欧元列示", "locator": "earn_ses_pub2s: A, GE10, T, EUR, 2022"}, {"id": "EU02", "agency": "Eurostat", "title": "Earnings statistics: methodology and distribution", "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Earnings_statistics", "release": "数据提取2025-02", "scope": "2022 SES；每付薪小时；月薪分布为全职等值且含学徒", "why": "官方方法、PPS和月薪分位比", "limit": "PPS不是全球国际元；月薪比率不能应用于小时工资；比率四舍五入", "locator": "Median gross hourly earnings / Distribution of earnings"}, {"id": "US01", "agency": "美国BLS", "title": "Usual weekly earnings, 2026 Q3", "url": "https://www.bls.gov/news.release/archives/wkyeng_10212026.htm", "release": "2026-10-21", "scope": "CPS住户调查，16岁及以上全职受雇者；约1.222亿加权人数；税前通常周薪，未季调", "why": "全国直接分位点，及时", "limit": "不含自雇和兼职；通常周薪不是实际时薪；人数不是样本量", "locator": "Table 5, Total, 16 years and over"}, {"id": "US02", "agency": "美国BLS", "title": "OEWS national wages, May 2025", "url": "https://www.bls.gov/news.release/ocwage.t01.htm", "release": "2026发布；具体日未核验", "scope": "非农机构工资薪金岗位，小时工资", "why": "全国岗位时薪中位数，与CPS互补", "limit": "岗位不是独立个人；不含自雇等；不可与CPS周薪相除", "locator": "Table 1, All occupations"}, {"id": "UK01", "agency": "英国ONS", "title": "Employee earnings in the UK: 2026", "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2026", "release": "2026-10-22", "scope": "ASHE雇员岗位，2026年4月；全职时薪不含加班", "why": "全国雇员岗位抽样，直接中位数", "limit": "暂定值；不含自雇；年薪仅在岗至少一年者", "locator": "Section 1, Overview"}, {"id": "UK02", "agency": "英国ONS", "title": "Low and high pay in the UK: 2026", "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/lowandhighpayuk/2026", "release": "2026年10月", "scope": "成人工资率、未受缺勤影响的雇员岗位；时薪不含加班", "why": "直接公布P50、低薪和高薪占比", "limit": "暂定值；倍数比例锚点不等同精确分位；2023后方法有变化", "locator": "Section 3, 6; Figure 1"}, {"id": "AU01", "agency": "澳大利亚ABS", "title": "Employee earnings, August 2025", "url": "https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/aug-2025", "release": "2025-12-12", "scope": "雇员主要工作（全职、兼职），住户劳动力补充调查", "why": "直接周薪五分位和小时中位数", "limit": "主要工作非所有收入；此次未取得2026新版", "locator": "Weekly earnings; Hourly earnings; Distribution of earnings"}, {"id": "HK01", "agency": "香港政府统计处", "title": "2025年收入及工时按年统计调查", "url": "https://www.censtatd.gov.hk/en/wbr.html?ecode=B10500142025AN25", "release": "2026-03-23", "scope": "2025年5—6月；约285.58万覆盖雇员；排除政府雇员、豁免实习生、留宿家佣及零工时者", "why": "同一调查直接月薪、小时工资分位和工时中位数", "limit": "非全体就业者；非税后全年薪酬；网页标示非最新一期，本次未核实更新版", "locator": "Table 1.1; Section 5"}, {"id": "SG01", "agency": "新加坡MOM", "title": "Gross Monthly Income from Employment", "url": "https://stats.mom.gov.sg/statistics/income/gross-monthly-income-from-employment/", "release": "2026-11-30更新", "scope": "年中全职就业居民；工资或自雇利润；含雇主/平台CPF", "why": "2026全职居民就业收入中位数", "limit": "排除非居民和兼职；含雇主CPF，不是到手工资", "locator": "Summary tables"}, {"id": "SG02", "agency": "新加坡MOM", "title": "Oral Answer to PQ on Income of PME", "url": "https://www.mom.gov.sg/newsroom/parliament-questions-and-replies/2026/0407-oral-answer-to-pq-on-income-of-pme", "release": "2026-04-07", "scope": "2025全职居民专业人士、经理及行政人员（PME），不含APT及雇主CPF", "why": "直接公布多分位", "limit": "仅职业子群；与SG01分母及CPF口径不同", "locator": "Answer"}, {"id": "NZ01", "agency": "Stats NZ", "title": "Labour market statistics (income): June 2026 quarter", "url": "https://www.stats.govt.nz/information-releases/labour-market-statistics-income-june-2026-quarter/", "release": "2026-08-26", "scope": "HLFS个人税前收入；工资、自雇、转移、全来源分开", "why": "全国住户调查直接小时工资和周收入中位数", "limit": "不同来源分母不同；全来源含零/负收入，不是可支配收入；不能相加", "locator": "Key facts; Income from all sources collected"}, {"id": "TW01", "agency": "台湾主计总处", "title": "114年工業及服務業受僱員工全年總薪資中位數及分布統計結果", "url": "https://www.stat.gov.tw/News_Content.aspx?n=3703&s=236912", "release": "2026发布；具体日未核验", "scope": "2025工业及服务业雇员，全年总薪资含奖金、红利、加班", "why": "直接全年工资中位数，区分本籍全职、兼职、全体", "limit": "行业覆盖有限；未取得附件分位表，不补造P90", "locator": "新闻稿一至三；附表链接"}, {"id": "MO01", "agency": "澳门统计暨普查局", "title": "2026年7月至9月就业调查", "url": "https://www.gov.mo/zh-hans/news/947568/", "release": "2026-10-30", "scope": "住宅住户就业调查；居澳就业人口和本地就业居民", "why": "2026就业人口月工作收入中位数", "limit": "不含居境外在澳工作者和集体居住单位", "locator": "月工作收入及调查范围"}, {"id": "OE01", "agency": "OECD", "title": "Decile ratios of gross earnings", "url": "https://data-explorer.oecd.org/vis?bp=true&df%5Bag%5D=OECD.ELS.SAE&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_EARNINGS%40DEC_I&df%5Bvs%5D=1.0&dq=......_T&lc=en&pd=2005%2C&pg=0&snb=2&tm=Decile+ratios+of+gross+earnings&to%5BTIME_PERIOD%5D=false", "release": "2026-11-16更新", "scope": "通常全职受雇者税前D9/D1、D9/D5、D5/D1；需查各国定义", "why": "后续扩展分位比的协调数据库", "limit": "本次未取得逐国完整表及元数据，不录数值", "locator": "DSD_EARNINGS@DEC_I"}, {"id": "CA01", "agency": "Statistics Canada", "title": "Research to Insights: Wages in Canada, 1981 to 2024", "url": "https://www150.statcan.gc.ca/n1/pub/11-631-x/11-631-x2025003-eng.htm", "release": "2025-06-09", "scope": "行政记录及劳动力调查；历史实际时薪、分组趋势", "why": "官方历史分布研究入口", "limit": "本次未取得当前全国中位数表，增长率不替代水平", "locator": "Summary of key findings"}], "target_economies": ["中国大陆", "美国", "英国", "德国", "法国", "日本", "韩国", "加拿大", "澳大利亚", "新西兰", "瑞士", "挪威", "丹麦", "瑞典", "芬兰", "中国香港", "中国澳门", "中国台湾", "新加坡", "印度", "巴西", "墨西哥", "南非", "印度尼西亚", "越南", "泰国", "比利时", "保加利亚", "捷克", "爱沙尼亚", "爱尔兰", "希腊", "西班牙", "克罗地亚", "意大利", "塞浦路斯", "拉脱维亚", "立陶宛", "卢森堡", "匈牙利", "马耳他", "荷兰", "奥地利", "波兰", "葡萄牙", "罗马尼亚", "斯洛文尼亚", "斯洛伐克", "冰岛", "波黑", "北马其顿", "阿尔巴尼亚", "塞尔维亚"], "unverified_economies": ["日本", "韩国", "加拿大", "印度", "巴西", "墨西哥", "南非", "印度尼西亚", "越南", "泰国"], "systems": {"A": "受雇劳动者及限定群体", "B": "就业人员或明确子群", "C": "居民/全来源收入（不得混作工资）"}}</script><script>
+const D=JSON.parse(document.getElementById('data').textContent), R=D.rows, $=id=>document.getElementById(id);const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const f=x=>x==null||!Number.isFinite(Number(x))?'—':Number(x).toLocaleString('zh-CN',{maximumFractionDigits:3});const opts=(el,arr)=>{el.innerHTML=arr.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')};const points=r=>Object.entries(r.quantiles).map(([p,x])=>[Number(p),x]).sort((a,b)=>a[0]-b[0]);const ratio=r=>r.quantiles['90']!=null&&r.quantiles['50']>0?r.quantiles['90']/r.quantiles['50']:null;
+function areas(a){let vals=[...new Set(R.filter(r=>r.system===$('system').value).map(r=>r.area))];opts($('area'),vals.map(x=>[x,x]));if(vals.includes(a))$('area').value=a;series()}
+function series(id){let rows=R.filter(r=>r.system===$('system').value&&r.area===$('area').value);opts($('series'),rows.map(r=>[r.id,r.group+'｜'+r.period+'｜'+r.metric]));if(id&&rows.some(r=>r.id===id))$('series').value=id;update()}
+function current(){return R.find(r=>r.id===$('series').value)}function bound(ps,x,interp){if(!Number.isFinite(x))return '请输入有效数值';let eq=ps.filter(p=>Math.abs(x-p[1])<1e-7*Math.max(1,Math.abs(x)));if(eq.length)return eq.map(p=>'P'+p[0]).join(' / ')+' 门槛；并列人数未知';if(x<ps[0][1])return '低于 P'+ps[0][0]+' 门槛；下尾未知';if(x>ps.at(-1)[1])return '高于 P'+ps.at(-1)[0]+' 门槛；上尾未知';for(let i=1;i<ps.length;i++){let [a,y]=ps[i-1],[b,z]=ps[i];if(x>y&&x<z)return 'P'+a+'–P'+b+(interp?'（线性估算 P'+f(a+(b-a)*(x-y)/(z-y))+'，非观测）':'（区间）')}return '无法定位'}
+function update(){let r=current();if(!r)return;let p=points(r),m=r.quantiles['50'],annual=r.unit.endsWith('/年');$('mode').options[1].disabled=!annual;if(!annual&&$('mode').value==='monthly')$('mode').value='raw';let mode=$('mode').value,amount=$('amount').value===''?NaN:Number($('amount').value),factor=mode==='monthly'?12:mode==='multiple'?m:1,x=amount*factor,unit=mode==='monthly'?r.unit.replace('/年','/月（年均）'):mode==='multiple'?'倍':r.unit,next=p.find(t=>t[1]>x);$('output').innerHTML=`<div class="grid"><div class="metric"><small>相对于该组分位门槛</small><b style="font-size:19px">${esc(bound(p,x,$('interp').checked))}</b></div><div class="metric"><small>中位数倍数</small><b>${m>0?f(x/m):'—'} ×</b></div><div class="metric"><small>下一已知门槛的收入差（${esc(unit)}）</small><b>${next&&Number.isFinite(x)?f((next[1]-x)/factor):'—'}</b></div></div><p class="muted">${esc(r.group)} · ${esc(r.period)} · ${esc(r.metric)} · ${esc(unit)}。不能把门槛直接解释为精确击败人数。年均折月不代表单月固定薪资。</p>`;
+let vals=p.map(([q,v])=>[q,v/factor]),max=Math.max(...vals.map(t=>t[1]),Number.isFinite(amount)?amount:0,1)*1.08,min=Math.min(0,...vals.map(t=>t[1]));let cx=v=>64+(v-min)/(max-min)*548,cy=q=>230-q*1.95;let svg='';for(let q=0;q<=100;q+=25)svg+=`<line x1="64" y1="${cy(q)}" x2="612" y2="${cy(q)}" stroke="#dce5e1"/><text x="53" y="${cy(q)+4}" text-anchor="end" fill="#536873" font-size="11">${q}%</text>`;svg+=`<line x1="64" y1="230" x2="612" y2="230" stroke="#9cb4b6"/><text x="64" y="248" fill="#536873" font-size="11">${f(min)}</text><text x="612" y="248" text-anchor="end" fill="#536873" font-size="11">${f(max)}</text><text x="340" y="270" text-anchor="middle" fill="#536873" font-size="12">Income (${esc(unit==='倍'?'median multiple':unit.replace('小时','h').replace('年','year').replace('月（年均）','month').replace('月','month').replace('周','week'))})</text><text x="15" y="130" transform="rotate(-90 15 130)" text-anchor="middle" fill="#536873" font-size="12">Percentile</text>`;if($('interp').checked&&vals.length>1)svg+=`<polyline fill="none" stroke="#217c70" stroke-dasharray="6 5" stroke-width="2" points="${vals.map(([q,v])=>cx(v)+','+cy(q)).join(' ')}"/>`;for(let [q,v] of vals)svg+=`<circle cx="${cx(v)}" cy="${cy(q)}" r="5" fill="#217c70"/><text x="${cx(v)}" y="${cy(q)-9}" text-anchor="middle" fill="#163b48" font-size="11">P${q}</text>`;if(Number.isFinite(amount)&&amount>=min)svg+=`<line x1="${cx(amount)}" x2="${cx(amount)}" y1="35" y2="230" stroke="#b17c32" stroke-width="2" stroke-dasharray="3 4"/>`;$('chart').innerHTML=svg;
+$('points').innerHTML='<table><thead><tr><th>已知分位</th><th>原值（'+esc(r.unit)+'）</th><th>当前单位</th><th>中位数倍数</th></tr></thead><tbody>'+p.map(([q,v])=>`<tr><td>P${q}</td><td>${f(v)}</td><td>${f(v/factor)}</td><td>${m>0?f(v/m):'—'}</td></tr>`).join('')+'</tbody></table>';
+let src=D.sources.find(s=>s.id===r.source);$('audit').innerHTML=`<p><strong>${esc(src.id+' '+src.agency+'｜'+src.title)}</strong> · <a href="${esc(src.url)}" target="_blank" rel="noopener">原始统计链接</a></p>`+[['所属期',r.period],['发布/更新',r.release],['统计口径',r.scope],['选择理由',r.why],['代表性与局限',r.limit],['表内位置',r.locator],['数据类型',r.kind+' / '+r.grade],['备注',r.detail]].map(([k,v])=>`<p><b>${esc(k)}：</b>${esc(v||'无')}</p>`).join('');
+$('multiples').innerHTML='<table><thead><tr><th>中位数倍数</th><th>对应收入（'+esc(r.unit)+'）</th><th>可支持的排名</th></tr></thead><tbody>'+[0.5,1,1.5,2,3,5,10].map(a=>`<tr><td>${a}×</td><td>${f(a*m)}</td><td>${esc(bound(p,a*m,false))}</td></tr>`).join('')+'</tbody></table>';$('steps').innerHTML='<table><thead><tr><th>已知门槛跃迁</th><th>差额（原单位）</th><th>增幅</th></tr></thead><tbody>'+p.slice(1).map(([q,v],i)=>`<tr><td>P${p[i][0]} → P${q}</td><td>${f(v-p[i][1])}</td><td>${p[i][1]>0?f((v/p[i][1]-1)*100)+'%':'—'}</td></tr>`).join('')+'</tbody></table>'}
+function calc(){let [n,h,c,p,x]=['net','hours','cost','price','fx'].map(id=>Number($(id).value));let rate=h>0?n/h:NaN;$('calc').innerHTML=[['税后实际时薪',rate],['月均到手',n/12],['月均剩余',n/12-c],['购买商品所需工时',rate>0?p/rate:NaN],['人民币等值时薪（非PPP）',x>0?rate/x:NaN]].map(([k,v])=>`<div class="metric"><small>${k}</small><b>${f(v)}</b></div>`).join('')}
+function filtered(){let a=$('search').value.toLowerCase().trim(),rows=R.filter(r=>[r.id,r.area,r.group,r.period,r.source,r.metric,r.system].join(' ').toLowerCase().includes(a));if($('sort').value==='ratio')rows.sort((a,b)=>(ratio(b)??-1)-(ratio(a)??-1));return rows}function library(){let r=filtered();$('count').textContent=`${r.length} / ${R.length} 个序列`;$('rows').innerHTML=r.map(x=>`<tr><td><button data-id="${x.id}">${x.id}</button></td><td>${esc(x.area)}</td><td>${esc(x.group+' / '+x.system)}</td><td>${esc(x.period+' / '+x.metric)}</td><td>${esc(x.unit)}</td>${[10,25,50,75,90].map(q=>`<td>${f(x.quantiles[q])}</td>`).join('')}<td>${f(ratio(x))}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a></td></tr>`).join('')}
+$('rows').onclick=e=>{let id=e.target.dataset.id;if(!id)return;let r=R.find(x=>x.id===id);$('system').value=r.system;areas(r.area);series(id);$('mode').value='raw';$('amount').value=r.quantiles['50'];update();$('position').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};$('system').onchange=()=>areas();$('area').onchange=()=>series();['series','mode','amount','interp'].forEach(id=>$(id).addEventListener('input',update));['net','hours','cost','price','fx'].forEach(id=>$(id).addEventListener('input',calc));$('search').oninput=library;$('sort').onchange=library;$('export').onclick=()=>{let keys=['id','area','group','system','period','metric','unit','percentile','value','kind','grade','source','release','locator','url','scope','why','limit','detail'],quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';let lines=[keys.join(',')];for(let r of filtered())for(let [q,v] of points(r))lines.push(keys.map(k=>quote(k==='percentile'?q:k==='value'?v:r[k])).join(','));let blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='income_filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};areas('中国大陆');series(R.find(r=>r.group==='川渝·全行业').id);$('mode').value='monthly';update();calc();library();
+</script></body></html>
